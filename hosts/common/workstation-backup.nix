@@ -71,6 +71,8 @@ in {
         "/home/lanice/Sync/stable-diffusion"
         "/home/lanice/Games"
         "/home/lanice/.cache"
+        # Stray gvfsd-fuse mount from HM activation's dbus-run-session; root can't lstat it.
+        "/home/lanice/.gvfs"
         "/home/lanice/.local/share/Steam"
         "/home/lanice/.steam"
         "/home/lanice/.local/share/lutris"
