@@ -45,6 +45,7 @@ in {
       theme = "auto";
 
       # model = "opus";
+      advisorModel = "fable";
 
       modelSettings = {
         "claude-opus-5-5" = {
