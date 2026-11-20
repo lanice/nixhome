@@ -195,7 +195,6 @@ in {
         email = acmeEmail;
         environmentFile = config.age.secrets.porkbun.path;
         dnsResolver = "1.1.1.1:53";
-        dnsPropagationCheck = true;
       };
 
       certs = lib.listToAttrs (map (domain:
