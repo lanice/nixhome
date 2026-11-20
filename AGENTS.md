@@ -2,7 +2,9 @@
 
 ## What This Is
 
-NixOS + nix-darwin + home-manager flake managing 6 hosts: **sencha** (ThinkPad P1 Gen5 laptop, COSMIC desktop), **longjing** (Framework 13 laptop, COSMIC desktop), **boba** (ZimaCube homelab server), **unstable** (desktop PC homelab server), **taro** (ZimaBoard 2 homelab server), **matcha** (MacBook M1 Pro, macOS + nix-darwin). Boba, taro & unstable deployed via Colmena from sencha or longjing.
+NixOS + nix-darwin + home-manager flake managing 6 hosts: **sencha** (ThinkPad P1 Gen5 laptop, COSMIC desktop), **longjing** (Framework 13 laptop, COSMIC desktop), **boba** (ZimaCube homelab server), **unstable** (desktop PC server), **taro** (ZimaBoard 2 homelab server), **matcha** (MacBook M1 Pro, macOS + nix-darwin). Boba, taro & unstable deployed via Colmena from sencha or longjing.
+
+The regular homelab is boba + taro (colmena tag `@homelab`). **unstable** sits outside it and is often offline: build, deploy or edit `hosts/unstable/` only when explicitly asked.
 
 ## Commands
 
@@ -37,6 +39,7 @@ Formatter is **alejandra**. New files must be `git add`ed before any flake eval 
 
 - **Comments extremely concise.** No mannered prose.
 - **Commits go straight to `main`** unless specified otherwise.
+- **Temporary fixes are tripwires.** An override that a future nixpkgs update will make obsolete gets `lib.assertMsg` guards that fail eval once upstream moves (version bump, or upstream shipping the same fix), with a message saying what to drop. Example: `git show c26673a -- hosts/boba/services/paperless.nix`.
 - **Missing CLI tools:** use `nix shell nixpkgs#<pkg> -c <cmd>` or `nix run`.
 - **ssh to fleet hosts** has two traps. Local fish mangles inner quotes/globs, so wrap the whole remote command in outer `"..."` (in Nix abbr strings use `''...''` so the double quotes need no escaping). The remote login shell is fish too (`hosts/common/global/lanice.nix`), so anything with loops, `$(...)`, `&&` chains or `[ ]` needs `ssh boba "bash -c '...'"` with `$` and `'` escaped inside. Simple single commands are fine bare.
 
