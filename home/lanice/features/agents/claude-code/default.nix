@@ -38,7 +38,7 @@ in {
       alwaysThinkingEnabled = true;
       includeCoAuthoredBy = false;
       cleanupPeriodDays = 700;
-      autoCompactWindow = 400000;
+      autoCompactWindow = 500000;
 
       autoMemoryEnabled = false;
       tui = "fullscreen";
