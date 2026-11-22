@@ -87,22 +87,22 @@ with pkgs.vscode-extensions;
     {
       name = "dbos-ttdbg";
       publisher = "dbos-inc";
-      version = "1.4.10";
-      sha256 = "sha256-L7/v5Jh3XxaVitb1WBCTUrN11CHuSwr0NH4n7QDzj5I=";
+      version = "2.2.8";
+      sha256 = "sha256-3G57sfnivhq2G0MJQx5Cr9gnkiQRdBBKbGh4KZybvGE=";
     }
 
     {
       name = "playwright";
       publisher = "ms-playwright";
-      version = "1.1.7";
-      sha256 = "sha256-jbMgEzogc/rZskV7WbxRYfCeIKAcZS2ZMPEdO4jAotk=";
+      version = "1.1.20";
+      sha256 = "sha256-6plefZcKexQaSgxEv5eaMWO+2bWWuwki1ml/ZEUCGbw=";
     }
 
     {
       name = "oxc-vscode";
       publisher = "oxc";
-      version = "1.47.0";
-      sha256 = "sha256-1kryiacIqvMsyTIA0obygxAg4PHedfH9zxEUAKWpA6I=";
+      version = "1.64.1";
+      sha256 = "sha256-ce6NoAotTF1u5vFzh8Slmzg6PIZcgAPrMc6IsH7MhdA=";
     }
 
     # {

@@ -11,8 +11,8 @@
     pathsToLink = ["/bin"];
   };
   bgutilPlugin = pkgs.fetchzip {
-    url = "https://github.com/Brainicism/bgutil-ytdlp-pot-provider/releases/download/1.3.1/bgutil-ytdlp-pot-provider.zip";
-    hash = "sha256-v4HgNGbC9ZBZoVi66EPjyu5bETD/jSyz/J/5PoTxpzM=";
+    url = "https://github.com/Brainicism/bgutil-ytdlp-pot-provider/releases/download/2.0.2/bgutil-ytdlp-pot-provider.zip";
+    hash = "sha256-2bN986n0FZ8UwukUAwdGZoCi44O/bqti8dWlOB5exqc=";
     stripRoot = false;
   };
 in {
@@ -54,7 +54,8 @@ in {
   virtualisation.oci-containers.containers.bgutil-provider = {
     image = "brainicism/bgutil-ytdlp-pot-provider:latest";
     autoStart = true;
-    ports = ["4416:4416"];
+    # podman0 only: Tubifarry reaches it via host.containers.internal.
+    ports = ["10.88.0.1:4416:4416"];
     extraOptions = ["--pull=newer"];
   };
 

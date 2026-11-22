@@ -8,9 +8,10 @@ in {
 
   virtualisation.oci-containers.containers = {
     audiobookrequest = {
-      image = "markbeep/audiobookrequest:latest";
+      image = "markbeep/audiobookrequest:2";
       ports = ["${toString config.homelab.published.audiobookrequest.proxyTo}:8000"];
       autoStart = true;
+      extraOptions = ["--pull=newer"];
       environment = {
         "PUID" = toString media.uid;
         "PGID" = toString media.gid;

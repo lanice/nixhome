@@ -114,8 +114,8 @@ in {
         src = pkgs.fetchFromGitHub {
           owner = "nickeb96";
           repo = "puffer-fish";
-          rev = "3cb17caa88270e1bd215d97fbd591155c976f083";
-          sha256 = "sha256-kzAFM4rYWGQiFiw4LTnWv8LYBL7VQ9VlPqOw6d9NYe4=";
+          rev = "83174b07de60078be79985ef6123d903329622b8";
+          sha256 = "sha256-Dhx5+XRxJvlhdnFyimNxFyFiASrGU4ZwyefsDwtKnSg=";
         };
       }
     ];
