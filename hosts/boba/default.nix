@@ -108,6 +108,9 @@ in {
       dockerCompat = true;
       # Required for containers under podman-compose to be able to talk to each other.
       defaultNetwork.settings.dns_enabled = true;
+      # Weekly; drops images left untagged by --pull=newer. No --all: keeps the
+      # forgejo runner's act image, which no container holds between jobs.
+      autoPrune.enable = true;
     };
     oci-containers.backend = "podman";
   };
@@ -121,6 +124,7 @@ in {
     config.virtualisation.oci-containers.containers
     // {
       podman = zfsMountDependency;
+      podman-prune = zfsMountDependency;
       forgejo-runner-boba = zfsMountDependency;
     };
   systemd.sockets.podman = zfsMountDependency;
