@@ -52,7 +52,7 @@ in {
   };
 
   virtualisation.oci-containers.containers.bgutil-provider = {
-    image = "brainicism/bgutil-ytdlp-pot-provider:latest";
+    image = "docker.io/brainicism/bgutil-ytdlp-pot-provider:latest";
     autoStart = true;
     # podman0 only: Tubifarry reaches it via host.containers.internal.
     ports = ["10.88.0.1:4416:4416"];
