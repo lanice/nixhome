@@ -63,6 +63,20 @@
       colmena-unstable = inputs.colmena.packages.${pkgs.stdenv.hostPlatform.system}.colmena;
       dbosctl = inputs.dbosctl.packages.${pkgs.stdenv.hostPlatform.system}.default;
       kenku-fm = inputs.kenku-fm.packages.${pkgs.stdenv.hostPlatform.system}.kenku-fm-experimental;
+      # iHD AV1 VAAPI encode on Panther Lake sends garbage video; force software encode.
+      # Warns (not asserts) so the build still works for retesting; test with `LIBVA_DRIVER_NAME=iHD discord`.
+      discord =
+        lib.warnIf (pkgs.intel-media-driver.version != "26.3.5") "intel-media-driver bumped to ${pkgs.intel-media-driver.version}: retest Discord camera without LIBVA_DRIVER_NAME=none, drop wrapper if fixed"
+        (pkgs.symlinkJoin {
+          name = "discord-sw-encode";
+          paths = [pkgs.discord];
+          nativeBuildInputs = [pkgs.makeWrapper];
+          postBuild = ''
+            for b in discord Discord; do
+              wrapProgram $out/bin/$b --set-default LIBVA_DRIVER_NAME none
+            done
+          '';
+        });
     in
       with pkgs; [
         slack
