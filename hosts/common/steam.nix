@@ -1,6 +1,8 @@
 {pkgs, ...}: {
   programs.steam = {
     enable = true;
+    # Remote Play streaming_client links these; missing from the FHS env
+    extraPackages = with pkgs; [libxtst libvdpau];
     remotePlay.openFirewall = true; # Open ports in the firewall for Steam Remote Play
     # dedicatedServer.openFirewall = true; # Open ports in the firewall for Source Dedicated Server
 
