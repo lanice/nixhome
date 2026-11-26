@@ -25,6 +25,15 @@ in {
     force = true;
   };
 
+  home.file."${config.programs.claude-code.configDir}/keybindings.json".text = builtins.toJSON {
+    bindings = [
+      {
+        context = "Chat";
+        bindings."meta+k" = "voice:pushToTalk";
+      }
+    ];
+  };
+
   programs.claude-code = {
     enable = true;
     package = llm-agents.claude-code;
@@ -43,6 +52,11 @@ in {
       autoMemoryEnabled = false;
       tui = "fullscreen";
       theme = "auto";
+
+      voice = {
+        enabled = true;
+        mode = "hold";
+      };
 
       # model = "opus";
       advisorModel = "fable";
