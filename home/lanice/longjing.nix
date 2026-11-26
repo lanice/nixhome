@@ -12,6 +12,7 @@
     ./features/agents
     ./features/agents/herdr
     ./features/agents/herdr/resume.nix
+    ./features/agents/herdr/desktop
     ./features/agents/opencode
     ./features/agents/pi
 
@@ -106,7 +107,6 @@
         kooha
         kenku-fm
         herdr-core
-        herdr-desktop
       ];
 
     stateVersion = lib.mkDefault "26.05"; # https://nixos.wiki/wiki/FAQ/When_do_I_update_stateVersion
