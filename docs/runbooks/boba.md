@@ -270,7 +270,7 @@ checkpoint; ticket 09 owns source enrollment, unattended collection and backfill
 - Sencha: the workstation account's Claude, Codex and OMP histories.
 - Matcha: lanice's Claude and Codex histories, via launchd
   (`tokenscope-collector-darwin.nix`; see [matcha.md](matcha.md#tokenscope-collector)).
-- Taro: the coding account's Codex history. No Claude or OMP history was present.
+- Taro: the coding account's Claude, Codex and OMP histories.
 - Codex reads its home, including archived sessions. OMP and Pi have explicit
   sessions roots, which must not overlap. Upgrade the boba server before Pi
   collectors (batch schema 5). Worktree attribution uses verified Git links; wrapper databases are
