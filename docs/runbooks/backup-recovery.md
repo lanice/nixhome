@@ -156,7 +156,7 @@ per-run transcript exclusion file is needed.
 
 Both workstations, including Sencha, also exclude the disposable agent databases
 listed in `sqliteSources` in `hosts/common/workstation-backup.nix`, with their
-sidecars. A restored laptop starts with empty T3, Codex and OpenCode thread
+sidecars. A restored laptop starts with empty T3 and Codex thread
 history; settings, credentials and attachments remain included.
 
 Disposable restic snapshots confirmed that Longjing omits all three trees,

@@ -175,8 +175,7 @@ forgejo's restic is chained on its dump unit.
   captured session data ages out under normal retention.
 - Both workstations exclude disposable agent databases and their WAL, SHM and
   rollback-journal sidecars: T3's `.t3/userdata/state.sqlite` and
-  `statev2.sqlite`, Codex's root `.codex/*.sqlite`, OpenCode's `opencode.db`
-  and omp's `models.db`. Live reads of them are not consistent, and losing their
+  `statev2.sqlite`, Codex's root `.codex/*.sqlite`, and omp's `models.db`. Live reads of them are not consistent, and losing their
   thread history after host loss is accepted, as on taro. Other SQLite files,
   such as browser profiles, stay included; there is no glob exclusion.
   T3's downloaded runtimes under `.t3/tools` are excluded too.

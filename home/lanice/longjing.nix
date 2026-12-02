@@ -13,7 +13,6 @@
     ./features/agents/herdr
     ./features/agents/herdr/resume.nix
     ./features/agents/herdr/desktop
-    ./features/agents/opencode
     ./features/agents/pi
 
     ./features/cli/ssh.nix

@@ -3,7 +3,7 @@
   osConfig,
   ...
 }: {
-  # Merged from platform/host modules; feeds claude-code, codex, omp, opencode and pi.
+  # Merged from platform/host modules; feeds claude-code, codex, omp and pi.
   options.agents.context = lib.mkOption {
     type = lib.types.lines;
     default = "";

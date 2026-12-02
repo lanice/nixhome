@@ -15,7 +15,6 @@ in {
     claude-code.skills = skills;
     codex.skills = skills;
     omp.skills = skills;
-    opencode.skills = skills;
     pi-coding-agent.skills = skills;
   };
 }
