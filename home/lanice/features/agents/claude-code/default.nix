@@ -50,8 +50,10 @@ in {
       autoCompactWindow = 500000;
 
       env = {
-        DISABLE_TELEMETRY = "1";
+        # Not DISABLE_TELEMETRY: it also turns off feature flags.
         DISABLE_ERROR_REPORTING = "1";
+        # Real cursor (herdr's bar), not a drawn block; else rides the tengu_native_cursor flag.
+        CLAUDE_CODE_NATIVE_CURSOR = "1";
       };
 
       autoMemoryEnabled = false;
