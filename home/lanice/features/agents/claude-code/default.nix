@@ -49,6 +49,11 @@ in {
       cleanupPeriodDays = 700;
       autoCompactWindow = 500000;
 
+      env = {
+        DISABLE_TELEMETRY = "1";
+        DISABLE_ERROR_REPORTING = "1";
+      };
+
       autoMemoryEnabled = false;
       tui = "fullscreen";
       theme = "auto";
