@@ -122,6 +122,17 @@ jellyfin/jellyfin#17560.
 `database.xml` is mutable runtime state. Stop Jellyfin before editing it;
 shutdown rewrites the in-memory value.
 
+## Jellyfin: German-only profile and LanguageTags (2026-12-07)
+
+`fredde` has AllowedTags `language_ger`, `language_deu`, `language_German`. The
+LanguageTags plugin adds those tags from audio streams, but only in its
+scheduled task, not on import. New items arrive via the realtime monitor, so a
+new German show stays hidden from `fredde` until the next task run. The plugin
+default is every 24h (Rings of Power was hidden ~23h); the trigger was set to
+hourly (~5 s/run) on 2026-12-07. It lives in
+`/var/lib/jellyfin/config/ScheduledTasks/b2602974-12bd-ee74-fed2-4841681f61fa.js`,
+not in Nix. Check it after a plugin reinstall.
+
 ## Sonarr queue and fake downloads (2026-09-14)
 
 SABnzbd's unwanted-extension filter is global, with no category exceptions.
@@ -547,7 +558,7 @@ Rule traps on Jellyfin:
   branch (`NOT_EXISTS`).
 - The API's connection test lists admins only; rules read all users' history.
 - Jellyfin history reaches back ~20 months (2026-11), which caps usable thresholds.
-- Maintainerr finds the *arr entry via Jellyfin's provider IDs. A title Jellyfin misidentified fails its *arr conditions and is never collected, even if tracked (log: `None of the resolved external IDs`). Fix with Jellyfin's Identify, using the *arr entry's TMDB ID; item IDs and watch state survive. Identify drops `language_*` tags, hiding German titles from `fredde` (AllowedTags) until the daily LanguageTags scan; run *Scan library for new language tags* afterwards.
+- Maintainerr finds the *arr entry via Jellyfin's provider IDs. A title Jellyfin misidentified fails its *arr conditions and is never collected, even if tracked (log: `None of the resolved external IDs`). Fix with Jellyfin's Identify, using the *arr entry's TMDB ID; item IDs and watch state survive. Identify drops `language_*` tags, hiding German titles from `fredde` (AllowedTags) until the next (hourly) LanguageTags scan; or run *Scan library for new language tags* afterwards.
 - Same-name shows: Sonarr maps `Dark.Matter.2024.*` and untagged 2024 releases onto the 2015 entry. Release profile `Dark Matter 2015: reject 2024 show` (tag `dark-matter-2015`) blocks them; check release age and episode count before trusting an untagged name.
 
 Never downgrade the image: per a comment in 3.31.0's collection worker, older
