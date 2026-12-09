@@ -25,6 +25,7 @@
     ../common/workspace-secrets.nix
     ../common/tokenscope-collector.nix
     ../common/workstation-backup.nix
+    ../common/discord.nix
 
     ../common/cosmic.nix
   ];
