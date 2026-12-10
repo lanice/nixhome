@@ -67,10 +67,12 @@
     handle_size = 2;
     unhide_delay = 200;
   };
-  # COSMIC 1.3 moved frosted-glass settings to theme schema v2.
-  # cosmic-manager and its bundled cosmic-ctl still build the custom theme as
-  # schema v1, so write both the v2 builder inputs and active theme outputs.
-  frostedGlassConfig = (pkgs.formats.json {}).generate "cosmic-frosted-glass.json" {
+  cosmicManagerModule = f: builtins.readFile "${inputs.cosmic-manager}/modules/${f}";
+  iconTheme = "Papirus";
+  # Theme v2 keys cosmic-manager can't set: frosted glass, and icon_theme
+  # (COSMIC 1.12 moved it from CosmicTk into the theme; cosmic-ctl's build-theme
+  # doesn't know it yet). Written to both builder and built theme.
+  themeOverrides = (pkgs.formats.json {}).generate "cosmic-theme-overrides.json" {
     "$schema" = "https://raw.githubusercontent.com/cosmic-utils/cosmic-ctl/refs/heads/main/schema.json";
     operations =
       lib.concatMap
@@ -87,10 +89,20 @@
             frosted_panel = "true";
             frosted_system_interface = "true";
             frosted_windows = "true";
+            icon_theme = assert lib.assertMsg (lib.length (lib.splitString "icon_theme" (cosmicManagerModule "appearance.nix")) == 3)
+            "cosmic-manager changed icon_theme handling: if it sets the theme's icon_theme, drop it here"; ''"${iconTheme}"'';
           };
         })
         [".Builder" ""])
       ["Dark" "Light"];
+  };
+  wallpaperConfig = assert lib.assertMsg (!lib.hasInfix "CosmicBackground.Dark" (cosmicManagerModule "wallpapers.nix"))
+  "cosmic-manager writes per-mode wallpapers: drop the CosmicBackground.Dark/Light mirror"; {
+    entries = {
+      all = lib.head config.wayland.desktopManager.cosmic.wallpapers;
+      same-on-all = true;
+    };
+    version = 1;
   };
 in {
   imports = [
@@ -108,8 +120,8 @@ in {
       codexbarCached # CLI the applet shells out to for usage data
     ];
 
-    home.activation.configureCosmicFrostedGlass = lib.hm.dag.entryAfter ["configureCosmic"] ''
-      run ${lib.getExe config.programs.cosmic-ext-ctl.package} apply ${frostedGlassConfig}
+    home.activation.configureCosmicThemeOverrides = lib.hm.dag.entryAfter ["configureCosmic" "buildCosmicTheme"] ''
+      run ${lib.getExe config.programs.cosmic-ext-ctl.package} apply ${themeOverrides}
     '';
 
     # NOTE: If fullscreen causes black screen on external monitor, disable adaptive sync:
@@ -140,7 +152,8 @@ in {
           }
         ];
 
-      appearance.toolkit.icon_theme = "Papirus";
+      # Read by apps on pre-1.12 libcosmic.
+      appearance.toolkit.icon_theme = iconTheme;
       appearance.toolkit.apply_theme_global = true;
 
       # Compositor
@@ -187,10 +200,9 @@ in {
         {
           name = "Panel";
           anchor = mkRON "enum" "Top";
-          autohide = mkRON "optional" null;
           anchor_gap = true;
           margin = 8;
-          border_radius = 16;
+          border_radius_override = mkRON "optional" 16;
           expand_to_edges = true;
           opacity = 0.8;
 
@@ -203,7 +215,7 @@ in {
             [
               "com.system76.CosmicAppletWorkspaces"
               "com.system76.CosmicAppList"
-              "io.github.cosmic_utils.cosmic-ext-applet-clipboard-manager"
+              # "io.github.cosmic_utils.cosmic-ext-applet-clipboard-manager"
             ]
             [
               # "com.system76.CosmicAppletInputSources"
@@ -212,7 +224,6 @@ in {
               "com.system76.CosmicAppletStatusArea"
               "com.system76.CosmicAppletNotifications"
               "com.system76.CosmicAppletTiling"
-              "com.system76.CosmicAppletNotifications"
               "com.system76.CosmicAppletAudio"
               "com.system76.CosmicAppletBluetooth"
               "com.system76.CosmicAppletNetwork"
@@ -234,11 +245,11 @@ in {
           background = mkRON "enum" "ThemeDefault";
           size = mkRON "enum" "L";
           margin = 4;
-          border_radius = 8;
+          border_radius_override = mkRON "optional" 8;
+          padding_override = mkRON "optional" 0;
           exclusive_zone = false;
           layer = mkRON "raw" "Top";
           keyboard_interactivity = mkRON "raw" "OnDemand";
-          padding = 0;
           padding_overlap = 0.5;
           spacing = 4;
           size_center = mkRON "optional" null;
@@ -257,8 +268,16 @@ in {
       ];
 
       # cosmic-manager still emits COSMIC's pre-1.4 optional autohide value.
+      configFile."com.system76.CosmicPanel.Panel".entries.autohide = assert lib.assertMsg (!lib.hasInfix "OnOverlap" (cosmicManagerModule "panels.nix"))
+      "cosmic-manager panels know COSMIC's AutoHide enum: drop the autohide overrides";
+        lib.mkForce (mkRON "raw" "Never");
       configFile."com.system76.CosmicPanel.Dock".entries.autohide =
         lib.mkForce (mkRON "raw" "OnOverlap");
+
+      # COSMIC 1.12 reads per-mode wallpapers; it seeds them from the shared
+      # config only once, so mirror cosmic-manager's entry.
+      configFile."com.system76.CosmicBackground.Dark" = lib.mkIf (config.theme.wallpaper != null) wallpaperConfig;
+      configFile."com.system76.CosmicBackground.Light" = lib.mkIf (config.theme.wallpaper != null) wallpaperConfig;
 
       applets.app-list.settings = {
         enable_drag_source = true;
