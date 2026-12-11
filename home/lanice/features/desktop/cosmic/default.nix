@@ -202,7 +202,7 @@ in {
           anchor = mkRON "enum" "Top";
           anchor_gap = true;
           margin = 8;
-          border_radius_override = mkRON "optional" 16;
+          border_radius_override = mkRON "optional" 12;
           expand_to_edges = true;
           opacity = 0.8;
 
