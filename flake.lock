@@ -96,11 +96,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1793391875,
-        "narHash": "sha256-FDQROXaPRrehiXAdE1EEjVbaC/cDYW6/d6Yak3WzWZc=",
+        "lastModified": 1797009775,
+        "narHash": "sha256-PiDWyD4/xSdnhZmu1Ink9a5+9oGyLJzMy1ORSxuT+2M=",
         "owner": "wingej0",
         "repo": "ext-cosmic-applets-flake",
-        "rev": "1ef9307119f8904b21151e5588749a43d7dd3ae5",
+        "rev": "b9656455c33a7122f5c0a522356c0bcdee68ab21",
         "type": "github"
       },
       "original": {
@@ -160,11 +160,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796676218,
-        "narHash": "sha256-EyuYIgWgkbFl8xgHlIFr/5bZLhodge8AYVWKnc/bGm8=",
+        "lastModified": 1796912355,
+        "narHash": "sha256-wqU68YYaaIq4x24qBe3IrlnOwxrB5DPYrHY2gbDIcWs=",
         "owner": "nix-community",
         "repo": "disko",
-        "rev": "4c5311618475463ea759d4a6f8db95e135e665e4",
+        "rev": "e1bafa5eb173b5449fd61e5cb39ec175418fb15e",
         "type": "github"
       },
       "original": {
@@ -181,11 +181,11 @@
       },
       "locked": {
         "dir": "pkgs/firefox-addons",
-        "lastModified": 1796788972,
-        "narHash": "sha256-1iytXllryyyrfn45WwFtAlEznsbh6Qx53br0viSC2H8=",
+        "lastModified": 1796961785,
+        "narHash": "sha256-d7aquyojEJFEDX1B0PjwbhZlKmJeKLWUIorGU0WNCR0=",
         "owner": "rycee",
         "repo": "nur-expressions",
-        "rev": "1078dce9f0397341d558818aad5a4c931ce4ce93",
+        "rev": "af09d3713783c244a094baf73a998729b3f03af4",
         "type": "gitlab"
       },
       "original": {
@@ -275,11 +275,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796859093,
-        "narHash": "sha256-51FTui4/k5GFl9Zg+sKkLd/wzJeqkpzS8jzzxhT1dms=",
+        "lastModified": 1796906369,
+        "narHash": "sha256-vEeIESsXzY8A7cbv5ZdZ47ManqEcfrxcX6qUUvoxqQU=",
         "owner": "nixos",
         "repo": "nixos-hardware",
-        "rev": "1a1580fdca23cb28a98e75784529a189542ab01e",
+        "rev": "0837393fc236f9decb96b58db40e637cef852410",
         "type": "github"
       },
       "original": {
@@ -349,11 +349,11 @@
     "lanice-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1796872448,
-        "narHash": "sha256-Hj0x76ix1vCggpkercVd0xZEJBwru+9Iew5NqalTAbM=",
+        "lastModified": 1796922174,
+        "narHash": "sha256-bBflHS4qVAOQ9BnJ+aHa0v3w2HCPO/+OKaPa0UBeF50=",
         "ref": "refs/heads/main",
-        "rev": "26ac8ff977f9e98ae47df3b4ae9e9ec97deb8d47",
-        "revCount": 81,
+        "rev": "18201ddadac066cd71c69450eabb88cc5beeffc3",
+        "revCount": 83,
         "type": "git",
         "url": "ssh://forgejo@git.lanice.dev/lanice/skills.git"
       },
@@ -370,11 +370,11 @@
         "systems": "systems_2"
       },
       "locked": {
-        "lastModified": 1796842283,
-        "narHash": "sha256-JjubZlT56sJFzKNVwltl42tHGHgGxnZn20Au5ANEyOY=",
+        "lastModified": 1796993132,
+        "narHash": "sha256-Y/M9Gz/HSZfmsW3wlGARfJe+W9x+XY3osBjzOyGcAtw=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "f46e5c53ed027aa52192272dc151e9666922f3ff",
+        "rev": "2bc8d3a15ef31587a65e7e3804a087eac103b169",
         "type": "github"
       },
       "original": {
@@ -580,11 +580,11 @@
     },
     "nixpkgs_5": {
       "locked": {
-        "lastModified": 1796541329,
-        "narHash": "sha256-MUOpxIfAgUwK21CCfOOVW5fUuVQZp0NF0aIqd5iCPYA=",
+        "lastModified": 1796840808,
+        "narHash": "sha256-CiN1yJeCXmymj87irCF6TEvUCqZU7dRwN0C91bQ5t/Y=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "f13cc2263db2091fb4650f8029eb334455cbde33",
+        "rev": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
         "type": "github"
       },
       "original": {
@@ -596,11 +596,11 @@
     },
     "nixpkgs_6": {
       "locked": {
-        "lastModified": 1795911899,
-        "narHash": "sha256-OKvZpNQnLc24N/vuklyiHDYmFT4ZQRb5b3Rovh1/Hkg=",
+        "lastModified": 1796840808,
+        "narHash": "sha256-CiN1yJeCXmymj87irCF6TEvUCqZU7dRwN0C91bQ5t/Y=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "e713fda5ec9fad59317d86214b1ee646a11896ea",
+        "rev": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
         "type": "github"
       },
       "original": {
@@ -617,10 +617,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796856418,
-        "narHash": "sha256-RbBr70I4/LGJdUXCQ1FXF6mCrCzLjx7VlFrJRPZCsG8=",
+        "lastModified": 1797025841,
+        "narHash": "sha256-YU4eEKnNibVH/S4SNif/9M9uzo4hatJVBt0t3O68r/Q=",
         "type": "tarball",
-        "url": "https://pkgs.superlogical.com/rex/nix/snapshot/1.0.2-snapshot.3112.tar.gz"
+        "url": "https://pkgs.superlogical.com/rex/nix/snapshot/1.0.2-snapshot.3157.tar.gz"
       },
       "original": {
         "type": "tarball",
@@ -725,11 +725,11 @@
         "nixpkgs": "nixpkgs_6"
       },
       "locked": {
-        "lastModified": 1796837565,
-        "narHash": "sha256-zkVaPdfaIu8xKlGeOgQPS7WGWX3EPbM7AYNwNj13tKU=",
+        "lastModified": 1797027122,
+        "narHash": "sha256-NSfmiSVm7NpGjocjVtfdxOy1CwBSPx4alFI2EHy2PMA=",
         "ref": "refs/heads/main",
-        "rev": "1bf6bd5f7d96211349626ab26081cf365e7e5ce7",
-        "revCount": 98,
+        "rev": "83b3d3aeb044744a14c18e37d512c51863883d96",
+        "revCount": 101,
         "type": "git",
         "url": "https://git.lanice.dev/lanice/tokenscope.git"
       },
@@ -748,11 +748,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796851838,
-        "narHash": "sha256-MJUrce5yX8crZJeCWriCmWx2KjRMkcW1z0jvgNGBxBU=",
+        "lastModified": 1796990267,
+        "narHash": "sha256-YPPOTs4FocTMPLta/IAMNIKxwPGHg2TJ+ebWK+jJGnA=",
         "owner": "0xc000022070",
         "repo": "zen-browser-flake",
-        "rev": "b0dbb6b4c5bf1e5b65eb93d76070d3069fead557",
+        "rev": "3185a61674133a307b2516f6293dde4d3a91ccd2",
         "type": "github"
       },
       "original": {
