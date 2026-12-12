@@ -18,6 +18,12 @@
           cargoHash = "sha256-4XOkig02TrRv/AKcyG9YHr28cKuBEi1SM35sNDNWlzA=";
         };
     };
+  daemon = "${lib.getExe config.programs.codex.package} app-server daemon";
+  # Keep the replacement daemon outside the Home Manager service.
+  userSession = lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
+    ${pkgs.systemd}/bin/systemd-run --user --quiet --collect \
+      --service-type=exec --property=ExitType=cgroup --setenv=CODEX_HOME \
+  '';
 in {
   programs.codex = {
     enable = true;
@@ -25,4 +31,12 @@ in {
 
     inherit (config.agents) context;
   };
+
+  home.activation.syncCodexDaemon = lib.hm.dag.entryAfter ["writeBoundary"] ''
+    if ${daemon} version 2>/dev/null | ${lib.getExe pkgs.jq} -e '
+      .status == "running" and .backend != null and .cliVersion != .appServerVersion
+    ' >/dev/null; then
+      run ${userSession}${daemon} update --from-cli --yes
+    fi
+  '';
 }
