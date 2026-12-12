@@ -4,10 +4,14 @@
   pkgs,
   ...
 }: let
-  package = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.t3code-server;
+  # Server output only; no bundled agents (the coding profile provides them).
+  package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.t3code.override {providerPackages = [];};
   home = config.users.users.coding.home;
   pub = config.homelab.published.${name};
 in {
+  # t3 CLI for pairing/admin.
+  users.users.coding.packages = [package];
+
   systemd.tmpfiles.rules = [
     "d ${home}/.t3 0700 coding coding -"
     "d ${home}/.codex 0700 coding coding -"

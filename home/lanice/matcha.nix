@@ -2,7 +2,7 @@
   imports = [
     ./global # includes features/cli,features/helix
 
-    # not ./features/agents: t3code is x86_64-linux only
+    # not ./features/agents: skips t3code
     ./features/agents/common
     ./features/agents/claude-code
     ./features/agents/codex

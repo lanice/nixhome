@@ -65,34 +65,13 @@ and agent state. T3 and herdr run as separate NixOS services under that account.
 These steps also apply to longjing.
 Do not use the desktop SSH launcher, `t3 service install`, `npx`, or T3's runtime
 updater for this environment. Pair with the existing HTTPS server instead.
-Upgrade the desktop and taro packages together through this flake after active
-agent work finishes.
-
-Update the pinned packages from the repository root:
-
-```sh
-./pkgs/t3code/update
-./pkgs/t3code/update v0.0.42
-./pkgs/t3code/update nightly
-```
-
-No argument selects the latest stable release, even when a nightly is currently
-pinned. Explicit versions also work without the leading `v`. `nightly` resolves
-to one exact version; subsequent builds never follow a moving channel.
-
-The updater uses Python from the flake's locked nixpkgs and atomically replaces
-`pkgs/t3code/release.nix` after fetching the desktop AppImage and both Linux CLI
-archives. All three assets must exist for the selected version; older releases
-without CLI archives are rejected without changing the pin.
-The server package patches the self-contained executable and native libraries
-for NixOS; it no longer uses npm or a package lock. The updater does not deploy
-or restart T3. Do not use `t3 update` for this Nix-managed installation.
-
-Review the generated changes and build both packages before deploying:
-
-```sh
-nix build .#t3code .#t3code-server
-```
+Desktop (`t3code.desktop`) and taro's server (`t3code`) both come from the
+`llm-agents` flake input, so they always share one version; it moves with
+`nix flake update`. Deploy laptops and taro together after active agent work
+finishes. Both override `providerPackages = []` so T3 uses the profile's agent
+CLIs. llm-agents patches server previews to use nixpkgs' headless Chromium; the
+self-downloaded Chrome for Testing cannot run on NixOS. Do not use `t3 update`
+for this Nix-managed installation.
 
 Create a DNS A record for `t3code.lanice.dev` pointing to taro's tailnet address,
 `100.103.16.7`. Publishing supplies the nginx proxy and ACME certificate. Clients

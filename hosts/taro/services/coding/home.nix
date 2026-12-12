@@ -27,7 +27,6 @@
     stateVersion = "26.05";
 
     packages = with pkgs; [
-      inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.t3code-server
       herdr-core
       nodejs
       pnpm
