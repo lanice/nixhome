@@ -56,7 +56,7 @@ in {
       description = "Collect ${tool} usage for Tokenscope";
       wants = ["network-online.target"];
       after = ["network-online.target" "tailscaled.service"];
-      restartTriggers = [config.age.secrets.${secret}.file];
+      restartTriggers = [(builtins.hashFile "sha256" config.age.secrets.${secret}.file)];
       serviceConfig = {
         Type = "oneshot";
         ExecStart = lib.concatStringsSep " " [

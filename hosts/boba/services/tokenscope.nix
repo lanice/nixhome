@@ -20,7 +20,7 @@ in {
     wantedBy = ["multi-user.target"];
     after = ["zfs-mount.service"];
     requires = ["zfs-mount.service"];
-    restartTriggers = [config.age.secrets.tokenscopeGrants.file];
+    restartTriggers = [(builtins.hashFile "sha256" config.age.secrets.tokenscopeGrants.file)];
     serviceConfig = {
       ExecStart = "${package}/bin/tokenscope serve --listen 127.0.0.1:${toString port} --state /var/lib/tokenscope/usage.sqlite --credentials %d/grants.json";
       LoadCredential = "grants.json:${config.age.secrets.tokenscopeGrants.path}";
