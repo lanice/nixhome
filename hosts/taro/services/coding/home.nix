@@ -1,5 +1,6 @@
 {
   inputs,
+  lib,
   osConfig,
   pkgs,
   ...
@@ -57,8 +58,9 @@
 
   programs.bash = {
     enable = true;
-    # Precedes HM's guard, whose failed test leaves $?=1 even with `return 0`: `ssh coding-taro exit` (hc's login) would fail.
-    bashrcExtra = ''
+    # HM's failed test leaves $?=1 for hc's `ssh coding-taro exit`, even with `return 0`.
+    bashrcExtra = assert lib.assertMsg (lib.hasInfix "[[ $- == *i* ]] || return\n" (builtins.readFile "${inputs.home-manager}/modules/programs/bash.nix"))
+    "Home Manager's Bash guard changed: retest ssh coding-taro exit and drop bashrcExtra if fixed"; ''
       case $- in *i*) ;; *) return ;; esac
     '';
     initExtra = ''

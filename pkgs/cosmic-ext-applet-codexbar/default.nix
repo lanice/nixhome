@@ -4,6 +4,9 @@
   fetchFromGitHub,
   rustPlatform,
   libcosmicAppHook,
+  coreutils,
+  dejavu_fonts,
+  makeFontsConf,
   just,
 }: let
   pname = "cosmic-ext-applet-codexbar";
@@ -26,9 +29,11 @@ in
     dontUseJustBuild = true;
     dontUseJustCheck = true;
 
-    # Layout regression tests measure rendered text width and fail
-    # without the fonts they expect available in the sandbox.
-    doCheck = false;
+    # Layout tests measure rendered text.
+    preCheck = ''
+      export FONTCONFIG_FILE=${makeFontsConf {fontDirectories = [dejavu_fonts];}}
+      substituteInPlace src/codexbar.rs --replace-fail '"/bin/true"' '"${coreutils}/bin/true"'
+    '';
 
     justFlags = [
       "--set"
