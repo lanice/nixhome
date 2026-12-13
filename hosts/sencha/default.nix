@@ -120,9 +120,6 @@ in {
       inputs.agenix.packages.x86_64-linux.default
     ];
     sessionVariables.NIXOS_OZONE_WL = "1";
-    variables = {
-      MOZ_DISABLE_RDD_SANDBOX = "1";
-    };
   };
 
   services.fwupd.enable = true;
