@@ -80,8 +80,7 @@ in {
   age.secrets.sabnzbd = {
     file = "${inputs.self}/secrets/sabnzbd.age";
     owner = user;
-    group = mediaGroup;
-    mode = "770";
+    mode = "0400";
   };
 
   homelab.media.shares = {
