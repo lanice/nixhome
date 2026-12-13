@@ -13,7 +13,6 @@
       xkb = {
         layout = "us";
         variant = "intl";
-        # variant = "";
       };
     };
 
@@ -35,7 +34,6 @@
         yelp # Help view
         gnome-maps
         gnome-music
-        # gedit # text editor
         gnome-characters
         tali # poker game
         iagno # go game

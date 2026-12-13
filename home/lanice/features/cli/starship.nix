@@ -2,7 +2,6 @@
   programs.starship = {
     enable = true;
     enableZshIntegration = false;
-    # enableTransience = true;
 
     settings = {
       add_newline = true;
@@ -51,8 +50,6 @@
       golang.symbol = " ";
       docker_context.symbol = " ";
       java.symbol = " ";
-
-      # right_format = "$git_branch";
 
       custom = {
         file_number = {

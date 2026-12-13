@@ -65,7 +65,6 @@ in {
         mode = "hold";
       };
 
-      # model = "opus";
       advisorModel = "fable";
 
       modelSettings = {
@@ -91,7 +90,6 @@ in {
 
       statusLine = {
         type = "command";
-        # command = "input=$(cat); echo \"[$(echo \"$input\" | ${pkgs.jq}/bin/jq -r '.model.display_name')] 📁 $(basename \"$(echo \"$input\" | ${pkgs.jq}/bin/jq -r '.workspace.current_dir')\")\"";
         command = lib.getExe llm-agents.ccstatusline;
         padding = 0;
       };

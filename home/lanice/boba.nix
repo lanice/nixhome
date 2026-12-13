@@ -1,11 +1,6 @@
 {lib, ...}: {
-  imports = [
-    ./global
-
-    #./features/desktop/common/font.nix
-
-    # ./themes/catppuccin-mocha # headless server, themed by SSH terminal
-  ];
+  # Headless; themed by the SSH terminal.
+  imports = [./global];
 
   programs.atuin.daemon.enable = true;
   programs.atuin.settings = {enter_accept = true;};

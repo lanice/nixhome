@@ -11,8 +11,6 @@
       latexmk
       fontawesome5
       ;
-    #(setq org-latex-compiler "lualatex")
-    #(setq org-preview-latex-default-process 'dvisvgm)
   };
 in {
   home.packages = [tex];

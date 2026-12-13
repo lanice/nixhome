@@ -51,11 +51,6 @@ in
       dconfSettings = {};
     }
 
-    # {
-    #   package = media-controls;
-    #   dconfSettings = {};
-    # }
-
     {
       package = caffeine;
       dconfSettings = {
@@ -92,11 +87,4 @@ in
       package = wiggle;
       dconfSettings = {};
     }
-
-    # {
-    #   package = gsconnect;
-    #   dconfSettings = {
-    #     panel-position = "top";
-    #   };
-    # }
   ]

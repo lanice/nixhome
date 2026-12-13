@@ -114,8 +114,6 @@ in {
 
   config = lib.mkIf config.desktops.cosmic.enable {
     home.packages = [
-      # inputs.cosmic-applets-collection.packages.${pkgs.stdenv.hostPlatform.system}.minimon-applet
-      # inputs.cosmic-applets-collection.packages.${pkgs.stdenv.hostPlatform.system}.cosmic-ext-applet-clipboard-manager
       localPkgs.cosmic-ext-applet-codexbar
       codexbarCached # CLI the applet shells out to for usage data
     ];
@@ -162,11 +160,6 @@ in {
 
         autotile = true;
         autotile_behavior = mkRON "enum" "PerWorkspace";
-
-        # workspaces = {
-        #   workspace_mode = mkRON "enum" "OutputBound";
-        #   workspace_layout = mkRON "enum" "Horizontal";
-        # };
 
         xkb_config = {
           rules = "";
@@ -215,12 +208,9 @@ in {
             [
               "com.system76.CosmicAppletWorkspaces"
               "com.system76.CosmicAppList"
-              # "io.github.cosmic_utils.cosmic-ext-applet-clipboard-manager"
             ]
             [
-              # "com.system76.CosmicAppletInputSources"
               "io.github.andrew_verde.cosmic-ext-applet-codexbar"
-              # "io.github.cosmic_utils.minimon-applet"
               "com.system76.CosmicAppletStatusArea"
               "com.system76.CosmicAppletNotifications"
               "com.system76.CosmicAppletTiling"
@@ -257,9 +247,6 @@ in {
           autohover_delay_ms = mkRON "optional" 500;
 
           plugins_center = mkRON "optional" [
-            # "com.system76.CosmicPanelLauncherButton"
-            # "com.system76.CosmicPanelWorkspacesButton"
-            # "com.system76.CosmicPanelAppButton"
             "com.system76.CosmicAppList"
             "com.system76.CosmicAppletMinimize"
           ];

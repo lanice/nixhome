@@ -3,7 +3,6 @@
     ./font.nix
     ./gtk.nix
     ./playerctl.nix
-    ./qt.nix
     ./wofi.nix
     ./zathura.nix
   ];

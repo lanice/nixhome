@@ -12,9 +12,7 @@
   };
 in {
   imports = [
-    # Used for bootstrap with nixos-anywhere
-    # (modulesPath + "/installer/scan/not-detected.nix")
-    # (modulesPath + "/profiles/qemu-guest.nix")
+    # nixos-anywhere bootstrap also used scan/not-detected and qemu-guest.
 
     inputs.srvos.nixosModules.server
 
@@ -88,10 +86,6 @@ in {
       pkgs.alacritty.terminfo
     ];
   };
-
-  # For initial install. Change password using passwd after first boot, then remove this.
-  # users.mutableUsers = lib.mkForce true;
-  # users.users.lanice.initialPassword = "password";
 
   users.users.lanice = {
     openssh.authorizedKeys.keys = [

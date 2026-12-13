@@ -40,7 +40,6 @@ in {
   ];
   home-manager.useGlobalPkgs = true;
   home-manager.useUserPackages = true;
-  # home-manager.backupFileExtension = "bak";
 
   security.pam.services = {swaylock = {};};
 }

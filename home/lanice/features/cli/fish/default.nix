@@ -70,8 +70,6 @@ in {
 
       p = "pnpm";
 
-      # github-last-commit = "echo \"[$(git rev-parse --short HEAD)]($(gh browse --no-browser $(git rev-parse HEAD)))\" | ${pkgs.xclip}/bin/xclip -sel clip";
-
       exifimg = "${exifImageScript}/bin/exif-image-metadata";
     };
 
@@ -79,9 +77,6 @@ in {
       fish_greeting = ''
         begin
             echo (date) " @ " (hostname)
-            # echo
-            # ${pkgs.fortune}/bin/fortune art goedel wisdom tao literature songs-poems paradoxum
-            # echo
         end | ${pkgs.clolcat}/bin/clolcat
       '';
 

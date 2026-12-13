@@ -37,8 +37,6 @@
     ./features/desktop/cosmic
     ./features/desktop/gnome
 
-    # ./features/espanso
-
     ./themes/catppuccin-macchiato
   ];
 
@@ -68,7 +66,6 @@
         spotify
         gimp
         xournalpp
-        # gitbutler
         lumen
 
         auth0-cli
@@ -76,7 +73,6 @@
         dbosctl
 
         sxiv
-        # bitwarden-desktop
         xrandr
         python3
         terraform

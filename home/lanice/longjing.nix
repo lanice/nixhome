@@ -93,7 +93,6 @@
         dbosctl
 
         sxiv
-        # bitwarden-desktop
         xrandr
         python3
         terraform

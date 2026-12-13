@@ -41,10 +41,8 @@
   # hc's core runs as a user service; without this it ends with the last login.
   users.users.lanice.linger = true;
 
-  # Boot into Cosmic by default; pick the "gnome" entry in systemd-boot to switch.
   desktops.cosmic.enable = lib.mkDefault true;
 
-  # Mirror the system-side desktop flag into home-manager so per-spec HM follows.
   home-manager.users.lanice.desktops.cosmic.enable = config.desktops.cosmic.enable;
 
   networking = {

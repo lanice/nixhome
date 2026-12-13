@@ -390,7 +390,6 @@ in {
       }
       {
         datetime = {
-          # text_size = "xl";
           format = {
             dateStyle = "short";
             timeStyle = "short";

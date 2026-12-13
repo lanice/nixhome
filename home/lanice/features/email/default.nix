@@ -83,13 +83,6 @@
       thunderbird.enable = true;
     };
 in {
-  # programs.mbsync.enable = true;
-  # programs.msmtp.enable = true;
-  # programs.notmuch = {
-  #   enable = true;
-  #   hooks.preNew = "mbsync --all";
-  # };
-  # programs.neomutt.enable = true;
   programs.thunderbird = {
     enable = true;
     profiles.lanice = {
@@ -97,12 +90,9 @@ in {
       settings = {
         "mail.identity.default.reply_on_top" = 1;
         "mail.identity.default.sig_bottom" = false;
-        # "font.size.variable.x-western" = 16;
         "mailnews.default_sort_order" = 2; # descending order
         "mailnews.default_sort_type" = 18; # sort by date
         "privacy.donottrackheader.enabled" = true;
-        # "mailnews.database.global.views.conversation.columns" = "{\"selectCol\":{\"visible\":false,\"ordinal\":\"1\"},\"threadCol\":{\"visible\":true,\"ordinal\":\"3\"},\"flaggedCol\":{\"visible\":true,\"ordinal\":\"5\"},\"attachmentCol\":{\"visible\":false,\"ordinal\":\"7\"},\"subjectCol\":{\"visible\":true,\"ordinal\":\"9\"},\"unreadButtonColHeader\":{\"visible\":false,\"ordinal\":\"11\"},\"senderCol\":{\"visible\":false,\"ordinal\":\"13\"},\"recipientCol\":{\"visible\":false,\"ordinal\":\"15\"},\"correspondentCol\":{\"visible\":true,\"ordinal\":\"17\"},\"junkStatusCol\":{\"visible\":false,\"ordinal\":\"19\"},\"receivedCol\":{\"visible\":false,\"ordinal\":\"21\"},\"dateCol\":{\"visible\":true,\"ordinal\":\"23\"},\"statusCol\":{\"visible\":false,\"ordinal\":\"25\"},\"sizeCol\":{\"visible\":false,\"ordinal\":\"27\"},\"tagsCol\":{\"visible\":false,\"ordinal\":\"29\"},\"accountCol\":{\"visible\":true,\"ordinal\":\"31\"},\"priorityCol\":{\"visible\":false,\"ordinal\":\"33\"},\"unreadCol\":{\"visible\":false,\"ordinal\":\"35\"},\"totalCol\":{\"visible\":false,\"ordinal\":\"37\"},\"locationCol\":{\"visible\":true,\"ordinal\":\"39\"},\"idCol\":{\"visible\":false,\"ordinal\":\"41\"},\"deleteCol\":{\"visible\":false,\"ordinal\":\"43\"}}";
-        # "mailnews.database.global.views.global.columns" = "{\"selectCol\":{\"visible\":false,\"ordinal\":\"1\"},\"threadCol\":{\"visible\":true,\"ordinal\":\"3\"},\"flaggedCol\":{\"visible\":true,\"ordinal\":\"5\"},\"attachmentCol\":{\"visible\":false,\"ordinal\":\"7\"},\"subjectCol\":{\"visible\":true,\"ordinal\":\"9\"},\"unreadButtonColHeader\":{\"visible\":false,\"ordinal\":\"11\"},\"senderCol\":{\"visible\":false,\"ordinal\":\"13\"},\"recipientCol\":{\"visible\":false,\"ordinal\":\"15\"},\"correspondentCol\":{\"visible\":true,\"ordinal\":\"17\"},\"junkStatusCol\":{\"visible\":false,\"ordinal\":\"19\"},\"receivedCol\":{\"visible\":false,\"ordinal\":\"21\"},\"dateCol\":{\"visible\":true,\"ordinal\":\"23\"},\"statusCol\":{\"visible\":false,\"ordinal\":\"25\"},\"sizeCol\":{\"visible\":false,\"ordinal\":\"27\"},\"tagsCol\":{\"visible\":false,\"ordinal\":\"29\"},\"accountCol\":{\"visible\":true,\"ordinal\":\"31\"},\"priorityCol\":{\"visible\":false,\"ordinal\":\"33\"},\"unreadCol\":{\"visible\":false,\"ordinal\":\"35\"},\"totalCol\":{\"visible\":false,\"ordinal\":\"37\"},\"locationCol\":{\"visible\":true,\"ordinal\":\"39\"},\"idCol\":{\"visible\":false,\"ordinal\":\"41\"},\"deleteCol\":{\"visible\":false,\"ordinal\":\"43\"}}";
       };
     };
   };

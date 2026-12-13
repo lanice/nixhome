@@ -30,7 +30,6 @@ in {
 
       "org/gnome/desktop/interface" = {
         enable-hot-corners = false;
-        # cursor-size = 33;
 
         font-name = "${fontProfiles.sansSerif.family} 12";
         document-font-name = "${fontProfiles.serif.family} 11";

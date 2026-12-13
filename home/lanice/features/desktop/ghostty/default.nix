@@ -19,7 +19,6 @@
     package = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin pkgs.ghostty-bin;
     settings = {
       theme = lib.mkDefault "Gruvbox Material";
-      # theme = "Monokai Remastered";
 
       background-opacity = lib.mkDefault 0.8;
 

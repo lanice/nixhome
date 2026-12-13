@@ -11,10 +11,5 @@
     sessionVariables = {
       FLAKE = "$HOME/nixhome";
     };
-
-    # Produce a nice diff of added/removed/changed packages after home-manager switch
-    # activation.report-changes = config.lib.dag.entryAnywhere ''
-    #   ${pkgs.nvd}/bin/nvd diff $(ls -d1v /nix/var/nix/profiles/per-user/${config.home.username}/profile-*-link | tail -2)
-    # '';
   };
 }

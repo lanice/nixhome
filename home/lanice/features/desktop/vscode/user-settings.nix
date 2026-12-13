@@ -59,13 +59,6 @@
     insertFinalNewline = true;
     trimTrailingWhitespace = true;
   };
-  # gitlens = {
-  #   codeLens.enabled = false;
-  #   blame.highlight.enabled = false;
-  # };
-  # javascript = {
-  #   updateImportsOnFileMove.enabled = "always";
-  # };
   liveshare = {
     featureSet = "stable";
   };
@@ -73,15 +66,6 @@
     languageServer = "Pylance";
     showStartPage = false;
   };
-  # "[python]" = {
-  #   editor.formatOnType = false;
-  # };
-  # "[nix]" = {
-  #   editor = {
-  #     formatOnType = false;
-  #     formatOnSave = true;
-  #   };
-  # };
   security = {
     workspace.trust.untrustedFiles = "prompt";
   };
@@ -89,7 +73,6 @@
     "**/.vscode/**" = true;
   };
   terminal = {
-    # integrated.fontFamily = fontFamily;
     integrated.minimumContrastRatio = 1;
   };
   todohighlight = {
@@ -110,16 +93,9 @@
       "FIXME"
     ];
   };
-  # typescript = {
-  #   updateImportsOnFileMove.enabled = "never";
-  #   preferences.useAliasesForRenames = false;
-  # };
   window = {
     titleBarStyle = "custom";
     zoomLevel = 1;
-    # title = "\${dirty}\${activeEditorLong} - \${rootName}";
-    # openFilesInNewWindow = "off";
-    # closeWhenEmpty = false;
   };
   workbench = {
     colorTheme = "Catppuccin Latte";
