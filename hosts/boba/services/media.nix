@@ -48,8 +48,7 @@ in {
     group = mediaGroup;
     settings = {
       MusicFolder = media.shares.music.path;
-      # Bind on all interfaces so containers can reach it via the podman bridge.
-      # LAN exposure is gated by the firewall (port 4533 only opened on podman0).
+      # Keep direct tailnet clients; neither LAN nor podman0 opens 4533.
       Address = "0.0.0.0";
       # nixpkgs defaults Folder to ${finalPackage}/share/plugins, absent without
       # plugins; navidrome then mkdirs it in the store and dies.

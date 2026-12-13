@@ -57,7 +57,7 @@ in {
       overrideDevices = true; # overrides any devices added or deleted through the WebUI
       overrideFolders = true; # overrides any folders added or deleted through the WebUI
 
-      guiAddress = "0.0.0.0:8384";
+      guiAddress = lib.mkDefault "0.0.0.0:8384";
 
       settings = {
         devices = lib.genAttrs peers (name: {id = registry.${name};});

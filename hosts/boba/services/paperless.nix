@@ -1,7 +1,7 @@
 {config, ...}: {
   services.paperless = {
     enable = true;
-    address = "0.0.0.0";
+    address = "127.0.0.1";
     port = 58080;
 
     dataDir = "/home/paperless";

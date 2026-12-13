@@ -39,6 +39,19 @@ service) and not `services.X.openFirewall` (exposes the port on the LAN too).
 Symptom of forgetting: the container request hangs, often surfacing as a 504 in
 a web UI that runs the call synchronously.
 
+## Direct clients
+
+- Jellyfin keeps its LAN playback and discovery rules (TCP 8096/8920, UDP
+  7359/1900). Check direct clients, native TLS and DLNA use before narrowing
+  them. Tracearr and Maintainerr also need TCP 8096 on `podman0`.
+- Navidrome keeps TCP 4533 for possible direct tailnet clients. Neither the
+  LAN nor `podman0` has an opening for it.
+- Syncthing's admin GUI on TCP 8384 is reachable over the tailnet on boba.
+  On the laptops use localhost or SSH forwarding. Sync transport is separate.
+- Use the published HTTPS addresses for Paperless, Audiobookrequest, Lidarr
+  and Tracearr. Prowlarr reaches Lidarr locally. Syncthing delivers documents
+  directly to Paperless's consumption directory.
+
 ## Sandboxed services must order after zfs-mount.service (2026-07-24)
 
 Services with `RootDirectory=`, `BindReadOnlyPaths=`, `ProtectSystem=strict`
