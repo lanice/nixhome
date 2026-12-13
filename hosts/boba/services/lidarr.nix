@@ -31,7 +31,7 @@ in {
   virtualisation.oci-containers.containers.lidarr = {
     image = "lscr.io/linuxserver/lidarr:nightly";
     autoStart = true;
-    ports = ["${toString config.homelab.published.lidarr.proxyTo}:8686"];
+    ports = ["127.0.0.1:${toString config.homelab.published.lidarr.proxyTo}:8686"];
     environment = {
       PUID = toString media.uid;
       PGID = toString media.gid;

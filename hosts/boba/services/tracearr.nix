@@ -15,7 +15,7 @@ in {
   virtualisation.oci-containers.containers.tracearr = {
     image = "ghcr.io/connorgallopo/tracearr:supervised";
     autoStart = true;
-    ports = ["${toString config.homelab.published.tracearr.proxyTo}:3000"];
+    ports = ["127.0.0.1:${toString config.homelab.published.tracearr.proxyTo}:3000"];
 
     environment = {
       TZ = "America/New_York";

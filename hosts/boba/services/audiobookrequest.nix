@@ -9,7 +9,7 @@ in {
   virtualisation.oci-containers.containers = {
     audiobookrequest = {
       image = "docker.io/markbeep/audiobookrequest:2";
-      ports = ["${toString config.homelab.published.audiobookrequest.proxyTo}:8000"];
+      ports = ["127.0.0.1:${toString config.homelab.published.audiobookrequest.proxyTo}:8000"];
       autoStart = true;
       extraOptions = ["--pull=newer"];
       environment = {
