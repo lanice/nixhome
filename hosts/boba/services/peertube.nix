@@ -28,6 +28,12 @@ in {
     "d ${bulkDir}/redundancy 0750 peertube peertube - -"
   ];
 
+  # The sandbox binds bulkDir at startup.
+  systemd.services.peertube = {
+    after = ["zfs-mount.service"];
+    requires = ["zfs-mount.service"];
+  };
+
   services.peertube = {
     enable = true;
     localDomain = domain;
