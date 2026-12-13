@@ -7,14 +7,11 @@
 }: let
   boba = (import ../fleet.nix).hosts.boba;
   host = config.networking.hostName;
-  # Disposable agent databases; live reads aren't consistent. Exclude sidecars too.
-  sqliteSources = [
-    "/home/lanice/.t3/userdata/state.sqlite"
-    "/home/lanice/.t3/userdata/statev2.sqlite"
-    "/home/lanice/.codex/*.sqlite"
-    "/home/lanice/.local/share/opencode/opencode.db"
-    "/home/lanice/.omp/agent/models.db"
-  ];
+  disposableDatabases = import ./disposable-agent-databases.nix {
+    inherit lib;
+    home = "/home/lanice";
+    openCode = true;
+  };
   secretPrefix = "restic${lib.strings.toSentenceCase host}";
   pingHealthcheck = pkgs.writeShellScript "${host}-backup-healthcheck" ''
     uuid=$(${pkgs.coreutils}/bin/cat ${config.age.secrets."${secretPrefix}HealthcheckUuid".path})
@@ -118,11 +115,12 @@ in {
         ".pytest_cache"
         ".ruff_cache"
       ]
-      ++ lib.concatMap (path: [path "${path}-wal" "${path}-shm" "${path}-journal"]) sqliteSources
+      ++ disposableDatabases
       ++ lib.optionals (host == "longjing") [
         "/home/lanice/.codex/sessions"
         "/home/lanice/.claude/projects"
         "/home/lanice/.omp/agent/sessions"
+        "/home/lanice/.pi/agent/sessions"
       ];
     extraBackupArgs = [
       "--exclude-caches"

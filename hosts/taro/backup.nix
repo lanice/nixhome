@@ -12,13 +12,10 @@
   waitReachable = import ./wait-reachable.nix {inherit pkgs;};
   roundcubeDump = "/var/lib/roundcube/roundcube.sql";
   codingHome = config.users.users.coding.home;
-  # Disposable databases; exclude SQLite sidecars too.
-  sqliteSources = [
-    "${codingHome}/.t3/userdata/state.sqlite"
-    "${codingHome}/.t3/userdata/statev2.sqlite"
-    "${codingHome}/.codex/*.sqlite"
-    "${codingHome}/.omp/agent/models.db"
-  ];
+  disposableDatabases = import ../common/disposable-agent-databases.nix {
+    inherit lib;
+    home = codingHome;
+  };
 in {
   services.restic.backups.forgejo = {
     repository = "rest:http://${boba.tailscaleIP}:8000/forgejo";
@@ -33,7 +30,7 @@ in {
       codingHome
     ];
     exclude =
-      lib.concatMap (path: [path "${path}-wal" "${path}-shm" "${path}-journal"]) sqliteSources
+      disposableDatabases
       ++ [
         "${codingHome}/workspaces"
         "${codingHome}/.t3/worktrees"
