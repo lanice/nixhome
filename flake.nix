@@ -50,9 +50,6 @@
     cosmic-manager.inputs.nixpkgs.follows = "nixpkgs";
     cosmic-manager.inputs.home-manager.follows = "home-manager";
 
-    cosmic-applets-collection.url = "github:wingej0/ext-cosmic-applets-flake";
-    cosmic-applets-collection.inputs.nixpkgs.follows = "nixpkgs";
-
     dbosctl.url = "github:dbos-inc/dbos-ctl";
     dbosctl.inputs.nixpkgs.follows = "nixpkgs";
 

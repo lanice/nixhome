@@ -89,26 +89,6 @@
         "type": "github"
       }
     },
-    "cosmic-applets-collection": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797009775,
-        "narHash": "sha256-PiDWyD4/xSdnhZmu1Ink9a5+9oGyLJzMy1ORSxuT+2M=",
-        "owner": "wingej0",
-        "repo": "ext-cosmic-applets-flake",
-        "rev": "b9656455c33a7122f5c0a522356c0bcdee68ab21",
-        "type": "github"
-      },
-      "original": {
-        "owner": "wingej0",
-        "repo": "ext-cosmic-applets-flake",
-        "type": "github"
-      }
-    },
     "cosmic-manager": {
       "inputs": {
         "flake-parts": "flake-parts",
@@ -632,7 +612,6 @@
         "agenix": "agenix",
         "catppuccin": "catppuccin",
         "colmena": "colmena",
-        "cosmic-applets-collection": "cosmic-applets-collection",
         "cosmic-manager": "cosmic-manager",
         "dbosctl": "dbosctl",
         "disko": "disko",

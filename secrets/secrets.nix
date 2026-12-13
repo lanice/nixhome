@@ -14,8 +14,6 @@ in {
   "workspaceAgeTaro.age".publicKeys = [taro] ++ admins;
   "workspaceAgeLongjing.age".publicKeys = [longjing] ++ admins;
   "porkbun.age".publicKeys = [unstable boba taro lanice-unstable] ++ admins;
-  "porkbunApiKey.age".publicKeys = [boba] ++ admins;
-  "porkbunSecretApiKey.age".publicKeys = [boba] ++ admins;
   "homepage.age".publicKeys = [boba] ++ admins;
   "mailBobaPassword.age".publicKeys = [boba] ++ admins;
   "sabnzbd.age".publicKeys = [boba] ++ admins;
