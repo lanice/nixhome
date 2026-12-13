@@ -1,6 +1,6 @@
 # Workstation-side trust for the fleet: host keys from the registry, so no
 # trust-on-first-use prompt on a fresh machine.
-{...}: let
+_: let
   fleet = import ../fleet.nix;
 in {
   programs.ssh.knownHosts = {

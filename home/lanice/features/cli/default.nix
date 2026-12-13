@@ -2,9 +2,7 @@
   pkgs,
   inputs,
   ...
-}: let
-  localPkgs = inputs.self.packages.${pkgs.stdenv.hostPlatform.system};
-in {
+}: {
   imports = [
     ./neofetch
     ./fish
