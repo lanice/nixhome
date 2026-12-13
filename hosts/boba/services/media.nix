@@ -50,8 +50,7 @@ in {
       MusicFolder = media.shares.music.path;
       # Keep direct tailnet clients; neither LAN nor podman0 opens 4533.
       Address = "0.0.0.0";
-      # nixpkgs defaults Folder to ${finalPackage}/share/plugins, absent without
-      # plugins; navidrome then mkdirs it in the store and dies.
+      # Keep the plugin manager off even when the package provides its directory.
       Plugins.Enabled = false;
     };
   };
