@@ -4,7 +4,9 @@
   config,
   inputs,
   ...
-}: {
+}: let
+  isDefault = config.browser.default == "firefox";
+in {
   programs.firefox = {
     enable = true;
     # HM 26.05 flipped the default to ~/.config/mozilla/firefox even on legacy
@@ -71,7 +73,8 @@
     };
   };
 
-  xdg.mimeApps.defaultApplications = lib.mkIf (config.browser.default == "firefox") {
+  home.sessionVariables.BROWSER = lib.mkIf isDefault "firefox";
+  xdg.mimeApps.defaultApplications = lib.mkIf isDefault {
     "text/html" = ["firefox.desktop"];
     "text/xml" = ["firefox.desktop"];
     "x-scheme-handler/http" = ["firefox.desktop"];
