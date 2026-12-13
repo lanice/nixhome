@@ -185,6 +185,25 @@
   monthlyCheck = pkgs.writeShellScript "restic-offsite-monthly-check" ''
     set -u -o pipefail
 
+    checksum() {
+      local result
+      result=$(${pkgs.coreutils}/bin/sha256sum) || return 1
+      [[ $result =~ ^[0-9a-f]{64}"  -"$ ]] || return 1
+      printf '%s\n' "''${result%% *}"
+    }
+
+    restore_sample() {
+      local repo="$1" password="$2" snapshot="$3" target="$4" pattern="$5" status=0
+      ${pkgs.restic}/bin/restic \
+        --repo "$repo" \
+        --password-file "$password" \
+        --retry-lock=2h \
+        restore "$snapshot" --target "$target" --include "$pattern" || status=1
+      # Restic preserves read-only ancestors, even on partial restores.
+      ${pkgs.coreutils}/bin/chmod -R u+rwX -- "$target" || return 1
+      return "$status"
+    }
+
     check_repo() {
       local name="$1"
       local landing_repo="$2"
@@ -194,7 +213,7 @@
       local month="$6"
       local repo_failed=0
       local snapshots_json offsite_snapshot original landing_snapshots
-      local candidates count index selected_path relative_path scratch
+      local candidates count seed index selected_path pattern relative_path scratch
       local offsite_file landing_file offsite_hash landing_hash
 
       echo "[$name] checking one twelfth of offsite data"
@@ -259,12 +278,14 @@
         echo "[$name] failed to list canary candidates" >&2
         return 1
       fi
-      count=$(${pkgs.jq}/bin/jq 'length' <<<"$candidates")
+      count=$(${pkgs.jq}/bin/jq 'length' <<<"$candidates") || return 1
       if [ "$count" -eq 0 ]; then
         echo "[$name] canary snapshot has no regular file smaller than 16 MiB" >&2
         return 1
       fi
-      index=$((month % count))
+      # Fifteen hex digits fit in signed shell arithmetic.
+      seed=$(printf '%s\n' "$name" "$offsite_snapshot" "$year_month" | checksum) || return 1
+      index=$((16#''${seed:0:15} % count))
       selected_path=
       if ! IFS= read -r -d $'\0' selected_path < <(
         ${pkgs.jq}/bin/jq -j --argjson index "$index" '.[$index].path, "\u0000"' <<<"$candidates"
@@ -272,25 +293,22 @@
         echo "[$name] failed to select canary path" >&2
         return 1
       fi
-      printf '[%s] restoring canary path %q\n' "$name" "$selected_path"
+      echo "[$name] restoring canary $((index + 1)) of $count"
+      # restic --include interprets a glob, not a literal path.
+      pattern="''${selected_path//\\/\\\\}"
+      pattern="''${pattern//\*/\\*}"
+      pattern="''${pattern//\?/\\?}"
+      pattern="''${pattern//\[/\\[}"
 
       scratch="$RUNTIME_DIRECTORY/$name"
-      ${pkgs.coreutils}/bin/rm -rf -- "$scratch"
-      ${pkgs.coreutils}/bin/mkdir -p -- "$scratch/offsite" "$scratch/landing"
-      if ! ${pkgs.restic}/bin/restic \
-        --repo "$offsite_repo" \
-        --password-file "$offsite_password" \
-        --retry-lock=2h \
-        restore "$offsite_snapshot" --target "$scratch/offsite" --include "$selected_path"; then
+      ${pkgs.coreutils}/bin/rm -rf -- "$scratch" || return 1
+      ${pkgs.coreutils}/bin/mkdir -p -- "$scratch/offsite" "$scratch/landing" || return 1
+      if ! restore_sample "$offsite_repo" "$offsite_password" "$offsite_snapshot" "$scratch/offsite" "$pattern"; then
         echo "[$name] offsite canary restore failed" >&2
         ${pkgs.coreutils}/bin/rm -rf -- "$scratch"
         return 1
       fi
-      if ! ${pkgs.restic}/bin/restic \
-        --repo "$landing_repo" \
-        --password-file "$landing_password" \
-        --retry-lock=2h \
-        restore "$original" --target "$scratch/landing" --include "$selected_path"; then
+      if ! restore_sample "$landing_repo" "$landing_password" "$original" "$scratch/landing" "$pattern"; then
         echo "[$name] landing canary restore failed" >&2
         ${pkgs.coreutils}/bin/rm -rf -- "$scratch"
         return 1
@@ -299,26 +317,27 @@
       relative_path="''${selected_path#/}"
       offsite_file="$scratch/offsite/$relative_path"
       landing_file="$scratch/landing/$relative_path"
-      if [ ! -f "$offsite_file" ] || [ ! -f "$landing_file" ]; then
+      if [[ ! -f $offsite_file || -L $offsite_file || ! -f $landing_file || -L $landing_file ]]; then
         echo "[$name] selected canary path was not restored as a regular file" >&2
         ${pkgs.coreutils}/bin/rm -rf -- "$scratch"
         return 1
       fi
-      offsite_hash=$(${pkgs.coreutils}/bin/sha256sum <"$offsite_file")
-      landing_hash=$(${pkgs.coreutils}/bin/sha256sum <"$landing_file")
-      offsite_hash="''${offsite_hash%% *}"
-      landing_hash="''${landing_hash%% *}"
-      ${pkgs.coreutils}/bin/rm -rf -- "$scratch"
-      if [ "$offsite_hash" != "$landing_hash" ]; then
-        echo "[$name] canary hash mismatch: offsite=$offsite_hash landing=$landing_hash" >&2
-        return 1
+      if ! offsite_hash=$(checksum <"$offsite_file") || ! landing_hash=$(checksum <"$landing_file"); then
+        echo "[$name] canary checksum failed" >&2
+        repo_failed=1
+      elif [ "$offsite_hash" != "$landing_hash" ]; then
+        echo "[$name] canary hash mismatch" >&2
+        repo_failed=1
       fi
-
-      echo "[$name] monthly checks and restore canary passed with SHA-256 $offsite_hash"
+      ${pkgs.coreutils}/bin/rm -rf -- "$scratch" || return 1
+      if [ "$repo_failed" -eq 0 ]; then
+        echo "[$name] monthly checks and restore canary passed"
+      fi
       return "$repo_failed"
     }
 
-    month=$((10#$(${pkgs.coreutils}/bin/date +%m)))
+    year_month=$(${pkgs.coreutils}/bin/date +%Y-%m) || exit 1
+    month=$((10#''${year_month#*-}))
     failed_repos=()
     ${repoCalls (repo: ''
       if ! check_repo \
