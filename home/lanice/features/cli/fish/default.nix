@@ -23,21 +23,9 @@ in {
       cat = "bat";
       df = "duf";
 
-      zj = "zellij";
-      zjf = "zellij --layout ot-frontend";
-
-      db = "distrobox";
-      dbe = "distrobox enter";
-
       sshu = "ssh -t unstable fish";
       sshb = "ssh -t boba";
       ssht = "ssh -t taro";
-
-      # MX Master 4 scroll-mode toggle. See hosts/sencha/default.nix history for
-      # why this is manual: BT path needs hi-res scroll enabled, Bolt receiver
-      # needs it disabled, and Solaar persists a single per-device setting.
-      scroll_bt = ''solaar config "MX Master 4" hires-smooth-resolution true'';
-      scroll_dock = ''solaar config "MX Master 4" hires-smooth-resolution false'';
 
       nfu = "nix flake update";
 
@@ -61,12 +49,6 @@ in {
       lla = "eza -la";
       lt = "eza --tree";
       lld = "eza -alF --group-directories-first";
-
-      k = "kubectl";
-      kgp = "kubectl get pods";
-      kx = "kubectl exec -it";
-      kns = "kubens";
-      kctx = "kubectx";
 
       p = "pnpm";
 

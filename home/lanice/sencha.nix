@@ -8,7 +8,6 @@
 
     ./features/agents
     ./features/agents/herdr
-    ./features/cli/zellij
     ./features/cli/zsh.nix
     ./features/maestral
     ./features/desktop/vscode
