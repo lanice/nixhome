@@ -2,7 +2,7 @@
 
 Longjing's extension was deployed on 2026-09-10. Its first offsite copy and
 production restore canary passed on 2026-09-11; the backup recovery runbook
-records snapshot identities, checksums and service outcomes.
+records snapshot identities and service outcomes.
 
 Until now the fleet had one copy of almost everything. taro shipped its mail
 archive and forgejo dumps to boba nightly, but boba itself — paperless, every
@@ -136,16 +136,17 @@ forgejo's restic is chained on its dump unit.
 - boba's `@backup` snapshots are mounted explicitly (`mount -t zfs`) for the
   backup unit, not reached through `.zfs/snapshot/`: the ctldir automount
   is lazy, namespace-unfriendly and expires.
-- Offsite restorability is proven by a monthly machine canary (restore one
-  file per repo from B2, compare with the landing copy), not by a recurring
-  human rotation; the human drill is annual and restores from every repo
-  with the Bitwarden-held passwords, which nothing automated exercises. The
-  canary matches offsite to landing snapshots by the `original` field
-  `restic copy` records, not by "latest" (`copy` preserves an existing
-  `original`, so the field always names the first-hop source; one hop
-  here, and a second hop would not change what it points at). It has its
-  own dead-man healthcheck: the daily copies would otherwise keep the
-  offsite check green while a broken monthly timer stayed silent.
+- Monthly verification checks landing metadata and reads the calendar month's
+  `month/12` subset of offsite data. Separately, for each backup set it selects
+  one regular file under 16 MiB from the newest offsite snapshot. Hashing the
+  repo name, offsite snapshot ID and year-month samples the full sorted list
+  reproducibly, without promising a new file each time or eventual coverage.
+  `restic copy` records the first-hop snapshot ID in `original`; compare against
+  that exact landing snapshot, never the independently advancing landing latest.
+  Both restores must yield matching SHA-256 digests. This tests sampled bytes,
+  not application recovery or the Bitwarden-held passwords. The annual human
+  drill covers those passwords. A separate monthly healthcheck keeps successful
+  nightly copies from masking a broken verification timer.
 - Neither laptop sends failure mail: an hourly unit that needs the tailnet
   would mail every hour boba is unreachable. Source dead-man deadlines are
   30 h for longjing and 168 h for sencha, including grace. These external
@@ -153,63 +154,66 @@ forgejo's restic is chained on its dump unit.
   Pause only the affected source check for planned downtime and retain
   resume-on-ping. A paused check provides no recovery-point age alarm.
   Never pause the offsite check for laptop downtime. boba and taro keep `OnFailure`.
-- Every boba-side repo operation runs as the `restic` user on the local
-  path; boba's own backup set also enters through rest-server (loopback),
-  so no root-owned file ever lands in a landing repo.
-- boba's backup is one systemd unit: `ExecStartPre=+` prepares dumps,
-  snapshots and mounts on the host, `ExecStart` runs restic with the
-  snapshots bind-mounted over the live paths, `ExecStopPost=+` cleans up on
-  every exit. Each `Exec*` command gets its own mount namespace once any
-  namespacing option is set (the module sets `PrivateTmp`), so a mount made
-  in a sandboxed prepare step dies with it; `+` is what makes one unit
-  work.
-- Both workstation sets are `$HOME` minus a denylist, not curated allowlists:
+- The nightly copy/prune and monthly verification units access landing repos
+  locally as `restic`.
+  Boba's root-run capture writes through rest-server on loopback so it leaves
+  no root-owned repository files.
+- Boba captures `@backup` atomically **per ZFS pool**: `system/home` with
+  `system/var`, then `data/storage` with `data/media`. There is no common
+  instant across pools. Restic sees read-only snapshot binds over `/home`,
+  `/var/lib`, `/data/storage` and `/data/media`; only books and music are
+  selected from media. SSH host keys are read live.
+- Before capture, `pg_dumpall` writes a logical backup of host PostgreSQL.
+  The completed dump is renamed into place on `system/var`; publication is
+  atomic, not the database reads across the cluster. An active Tokenscope
+  writer stops for the two snapshot operations, not the upload. Other live
+  data, including Tracearr's PostgreSQL and Redis bind mounts, is only
+  crash-consistent. `system/containers` is outside the backup set.
+- The backup unit's `+` hooks have the privileges to enter PID 1's mount
+  namespace with `nsenter`. The prefix alone does not share mounts between
+  commands. A separate first hook releases stale mounts before preparation;
+  `ExecStopPost` attempts cleanup even on failure.
+- Both workstations capture `$HOME` minus a denylist, not curated allowlists:
   a forgotten include is silent data loss, a forgotten exclude is repo size.
   They share one source module; Sencha's capture policy is unchanged.
-- Longjing excludes the entire `.codex/sessions`, `.claude/projects` and
-  `.omp/agent/sessions` directories. Their transcripts, subagent records,
-  attachments and other contents are disposable after host loss, regardless
-  of file size or type. Settings and credentials elsewhere remain included.
-  Static directory exclusions replace size-based filtering to avoid custom
-  backup preparation code. Sencha's exclusions remain unchanged, and previously
-  captured session data ages out under normal retention.
-- Both workstations exclude disposable agent databases and their WAL, SHM and
-  rollback-journal sidecars: T3's `.t3/userdata/state.sqlite` and
-  `statev2.sqlite`, Codex's root `.codex/*.sqlite`, and omp's `models.db`. Live reads of them are not consistent, and losing their
-  thread history after host loss is accepted, as on taro. Other SQLite files,
-  such as browser profiles, stay included; there is no glob exclusion.
-  T3's downloaded runtimes under `.t3/tools` are excluded too.
+- Longjing alone excludes `.codex/sessions`, `.claude/projects`,
+  `.omp/agent/sessions` and `.pi/agent/sessions` in full, including coding
+  transcripts, subagent records and attachments. Pi settings and credentials
+  outside `sessions` stay covered. Sencha and taro's coding account retain
+  those trees where present. Exclusions do not delete local history or change
+  collection; previous captures age out under normal retention.
+- Both workstations and taro's coding account exclude T3's legacy
+  `.t3/userdata/state.sqlite` and active `statev2.sqlite`, Codex's root
+  `.codex/*.sqlite` and `.omp/agent/models.db`. Only the workstations also
+  exclude `.local/share/opencode/opencode.db`. Each exclusion covers `-wal`,
+  `-shm` and `-journal`. Live reads can be inconsistent; losing the database
+  state is accepted. This is not a blanket SQLite exclusion.
+- T3 0.1.14 uses `server-owner.sqlite` only for an exclusive transaction.
+  The lock ends with the process and carries no recovery data. The file and
+  sidecars remain included, as do separate settings, keybindings, secrets and
+  attachments. Downloaded runtimes in `.t3/tools` are disposable.
 - Longjing's `dev/photos` contains disposable copies. Its explicit `.nobackup`
   marker is honored. Neither this marker nor the session exclusions delete data.
 - Workstation backups start only on AC, may finish after unplugging, and inhibit
   sleep during the actual restic backup, including lock waits. No wake schedule,
   battery watcher or application shutdown is introduced.
-- `/etc/ssh/ssh_host_*` is in every host's set: it is that host's agenix
-  identity.
+- Each backed-up host includes its Ed25519 host key pair for agenix. Boba
+  and taro also include RSA host keys. Taro's host keys are in `mail-archive`,
+  not `forgejo`.
 - taro's nightly `forgejo` backup set includes `/home/coding`, retaining
   non-database T3/Codex state, herdr configuration and session layouts,
   authentication, and `.ssh` credentials and configuration.
-  `workspaces`, `.t3/worktrees`, and `.herdr/worktrees` are disposable checkouts
+  On taro, `workspaces`, `.t3/worktrees` and `.herdr/worktrees` are disposable checkouts
   and excluded entirely, including local Git history and uncommitted files.
   Projects must be recoverable from their Git remotes; losing unpushed work is accepted.
   Package caches are also excluded. The exact exclusions live in `hosts/taro/backup.nix`.
-- T3's `.t3/userdata/state.sqlite` and `statev2.sqlite`, and Codex's root `.codex/*.sqlite`
-  databases are disposable and deliberately excluded, along with their WAL,
-  SHM and rollback-journal sidecars. No database capture or staging is needed.
-  Losing their contents after host failure is accepted.
-- Coding session JSONL and retained files are live-read, not an atomic snapshot.
+- Taro's `forgejo` capture follows a successful Forgejo dump and prepares
+  a separate logical Roundcube dump. Coding transcripts and other retained
+  files in the coding account are live-read, not an atomic snapshot.
   In-flight processes and unflushed memory are not restored. Backups never stop
   T3 or herdr. Routine upgrades do not take a snapshot. Changes to the database
   layout require updating the exclusions.
   Restore steps live in [the recovery runbook](../runbooks/backup-recovery.md#restore-taros-remote-coding-environment).
-- boba's consistency contract is crash-consistent: one multi-dataset
-  `@backup` ZFS snapshot (a single point in time) bind-mounted over the live
-  paths inside the backup unit, plus one atomic logical dump of the host
-  PostgreSQL (peertube, bookorbit). Container databases on the snapshotted
-  datasets — Tracearr's postgres — are crash-consistent only: they recover
-  from an atomic snapshot as from a power cut, and none of that data would
-  be missed. Volumes on the un-snapshotted `system/containers` are not
-  backed up at all; each such volume carries a comment in Nix.
 - Retention is 7 daily / 4 weekly / 12 monthly snapshots on both tiers.
   Both laptops additionally keep 24 hourly snapshots on landing only.
   `--keep-hourly 24` on a nightly repo would keep 24 nights. Only boba prunes,
@@ -233,7 +237,7 @@ forgejo's restic is chained on its dump unit.
   Logins can be recovered from Bitwarden and mail from IMAP; torn profiles
   can still cost bookmarks, address books or local application history.
   This loss is accepted; no database dumps or per-application capture hooks
-  are added. Longjing does not inherit taro's disposable coding-database policy.
+  are added.
 - ZFS auto-snapshots on boba keep no monthlies (`monthly = 0`): they are for
   oops-recovery, and the restic repos already hold 12 monthlies of the same
   data on the same pool.

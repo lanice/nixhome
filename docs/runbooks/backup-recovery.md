@@ -18,9 +18,7 @@ Production verification completed on 2026-09-11; all times below are EDT:
   offsite data check, and independent landing/B2 restore-and-hash comparisons.
   The service exited successfully and its Healthchecks success ping was accepted.
 - Longjing's B2 snapshot `f72b4670` matched original landing snapshot `9702b3a5`,
-  captured at 02:00:01. The canary restored
-  `/home/lanice/.claude/.credentials.json` from each repository; both copies had
-  SHA-256 `02856b187a93fee04f2095a1b395fac5843a95cfd0e18de66e843800643a1f7a`.
+  captured at 02:00:01. The two restored files had matching SHA-256 digests.
   No credential contents were displayed.
 - The landing tree measured about 260 GiB, including 49 GiB for Longjing,
   leaving roughly 60 GiB under the then-configured shared 320 GiB limit.
@@ -30,6 +28,10 @@ not a full workstation or application restore. The initial deployment checks
 are complete; normal hourly, nightly and monthly schedules continue.
 
 ### Prerequisites
+
+These are one-time provisioning steps, not part of a routine filter change.
+For ongoing checks see [monthly verification](#verify-a-monthly-run) and
+[session exclusions](#session-directory-exclusions).
 
 Run from this checkout on Longjing, in a private interactive terminal:
 
@@ -124,19 +126,50 @@ check received its success ping, and the landing tree has headroom below the
 shared 1 TiB limit. Stale server snapshots still fail a daytime manual run;
 keep their freshness gates rather than treating that as laptop downtime.
 
-After a successful copy, run the monthly job once to exercise the new repo's
-data check and independent landing/B2 restore-and-hash comparison:
+### Verify a monthly run
+
+The persistent timer fires on the first at 06:00 local time. For a manual
+verification, wait for a successful offsite copy and check that neither job is
+running. Avoid the nightly chain. The service reads a monthly subset of B2
+and reports the real result to its own Healthchecks check. Run the commands
+individually; omit `start` when inspecting a scheduled run. Keep logs private.
 
 ```sh
+ssh boba "systemctl is-active restic-offsite.service restic-offsite-monthly.service"
 ssh boba "sudo systemctl start restic-offsite-monthly.service"
-ssh boba "systemctl show restic-offsite-monthly.service -p Result -p ExecMainStatus"
-ssh boba "sudo journalctl -u restic-offsite-monthly.service -n 100 --no-pager"
+ssh boba "systemctl show restic-offsite-monthly.service -p ActiveState -p Result -p ExecMainStatus -p ExecMainExitTimestamp"
+ssh boba "sudo journalctl -u restic-offsite-monthly.service --invocation=0 -o cat --no-pager"
+ssh boba "sudo test ! -e /run/restic-offsite-monthly"
 ```
 
-This checks all five repositories and reads one twelfth of B2 data. Confirm
-Longjing's canary succeeded and the monthly check received its success ping.
-Record subsequent verification dates, snapshot identities, quota headroom and
-restore results alongside the deployment evidence above.
+Require a completed invocation (`inactive`, `success`, exit 0), five passing
+repo summaries, ten single-file restores, the aggregate completion message and
+no leftover runtime directory. Check the monthly success ping, not the nightly
+one. A failure in one repo does not skip later repos. Never ping manually.
+
+For a failed sample, check the following before retrying:
+
+1. The offsite `check --read-data-subset=M/12` uses the month number, and
+   the landing check reads metadata. Neither selects the file.
+2. The newest B2 snapshot must name a full landing ID in `original`. Look up
+   that ID, not the latest landing snapshot. Do not substitute a different
+   snapshot or prune to clear an error.
+3. The logged ordinal is one-based. For the same B2 ID and month the choice
+   repeats: sort regular files smaller than 16 MiB by path, hash the repo
+   name, B2 snapshot ID and `YYYY-MM` (each followed by a newline) with
+   SHA-256, then reduce the first 15 hex digits modulo the candidate count
+   for a zero-based index. An empty list fails.
+4. Check both restores, both checksum exits and the digest comparison.
+   Restic preserves read-only ancestors. The unit grants its own user access
+   to the private scratch copies for reading and cleanup, never to source or
+   repository files. Systemd removing the runtime directory after failure
+   does not prove the in-script cleanup succeeded.
+
+On 2026-12-13 the first run failed removing a restored subtree under a
+read-only ancestor. After the scratch permission fix, the 19:06–19:13 EST
+retry passed the same five samples, including cleanup and the aggregate ping.
+This verifies sampled bytes, not every pack, application startup or a full
+recovery from independent credentials.
 
 ### Session directory exclusions
 
@@ -145,6 +178,7 @@ Longjing categorically excludes these directories and everything inside them:
 - `/home/lanice/.codex/sessions`
 - `/home/lanice/.claude/projects`
 - `/home/lanice/.omp/agent/sessions`
+- `/home/lanice/.pi/agent/sessions`
 
 This includes small transcripts, nested subagent records, attachments and other
 file types. Settings, credentials and project files outside these directories
@@ -154,15 +188,32 @@ retention. Sencha's exclusion policy is unchanged.
 These are static restic exclusions. No size scan, Python helper or generated
 per-run transcript exclusion file is needed.
 
-Both workstations, including Sencha, also exclude the disposable agent databases
-listed in `sqliteSources` in `hosts/common/workstation-backup.nix`, with their
-sidecars. A restored laptop starts with empty T3 and Codex thread
-history; settings, credentials and attachments remain included.
+Check [the shared database filters](../../hosts/common/disposable-agent-databases.nix)
+for T3, Codex and OMP databases and sidecars. Only workstations opt into the
+OpenCode exclusion. Expect to recreate T3 project and thread state. Do not
+assume all coding transcripts are lost just because the databases are absent.
 
-Disposable restic snapshots confirmed that Longjing omits all three trees,
-including small transcripts and non-JSONL attachments, while retaining neighboring
-configuration and project files. The same fixtures confirmed Sencha still captures
-those trees and both hosts honor `.nobackup`. Those checks used no production data.
+After a filter change, wait for a successful capture on AC. Check the source
+ping and inspect the **new** landing snapshot's listing privately, not file
+contents. Check both sides of each boundary: Pi settings and authentication
+outside `sessions`, retained working files and the omitted session trees on
+Longjing; existing coding transcripts on Sencha; retained settings but no
+checkout trees in taro's `forgejo` set. Check database sidecars separately.
+If an exclusion is wrong, revert it and capture again. Do not rewrite older
+snapshots. Verify offsite progress after the next scheduled copy.
+
+On 2026-12-13 the 19:00 EST laptop captures and source hooks succeeded.
+Longjing's listing omitted all four trees but retained Pi settings and
+credentials; Sencha retained Claude, Codex and OMP transcripts. Sencha had no
+Pi sessions to check. These landing snapshots postdate that day's B2 copy.
+
+### September 2026 deployment evidence
+
+Before the Pi exclusion, disposable restic snapshots confirmed that Longjing
+omitted the original three trees, including small transcripts and non-JSONL
+attachments, while retaining neighboring configuration and project files.
+The same fixtures confirmed Sencha captured those trees and both hosts
+honored `.nobackup`. Those checks used no production data.
 
 The generated offsite and monthly functions were also exercised against separate
 disposable local repositories. A stale server source was rejected; the same
@@ -196,9 +247,8 @@ including every subrepository.
 
 The configured ceiling was raised from 320 GiB to 1 TiB after Longjing's
 production verification. It is a runaway-upload safeguard, not an expected
-backup size or a B2 spending cap. At about 260 GiB of landing data, it leaves
-roughly 764 GiB of headroom. Deploy Boba to activate the change; confirm the
-running flag with:
+backup size or a B2 spending cap. At the then-observed 260 GiB of landing
+data, it left roughly 764 GiB of headroom. Confirm the running flag with:
 
 ```sh
 ssh boba "systemctl show restic-rest-server.service -p ExecStart"
@@ -206,9 +256,9 @@ ssh boba "systemctl show restic-rest-server.service -p ExecStart"
 
 Because the quota is shared, a hostile sender can exhaust the landing
 allowance and temporarily deny writes to the other senders; rest-server cannot
-provide per-user quotas in one process. The service must be restarted after a
-boba-side prune or other local deletion so its in-memory usage counter is
-re-tallied.
+provide per-user quotas in one process. `restic-offsite.service` restarts
+rest-server in `ExecStopPost` after full or partial runs to recount usage.
+Other local deletions also require a recount.
 
 ## Retention grouping
 
@@ -258,6 +308,34 @@ archive and 196 boba data packs; metadata checks passed on all four landing
 repositories. The four canaries restored the same file from the newest offsite
 snapshot and its landing `original`; all SHA-256 comparisons passed and the
 monthly healthcheck accepted the success ping.
+
+## Inspect a failed boba capture
+
+Check `restic-backups-boba.service` and its latest invocation privately. The
+03:00 job publishes the host PostgreSQL dump at
+`/var/lib/postgresql/backup/pg_dumpall.sql` before taking `@backup` snapshots.
+Treat the dump, the `system` pool pair (`home`, `var`) and the `data` pool
+pair (`storage`, `media`) as distinct recovery points. Do not use the host
+dump for container databases. Tracearr's state is crash-consistent.
+
+The privileged hooks use `nsenter` into PID 1's mount namespace. The first
+pre-start hook unmounts stale mounts and exits so its cloned namespace is
+released. The next cleans up stale snapshots, prepares the dump and snapshots,
+and mounts them read-only under `/run/backup`. `BindReadOnlyPaths` exposes
+them to restic. Cleanup first retries any pending [Tokenscope restart](#tokenscope-recovery),
+then unmounts and destroys temporary snapshots in reverse order. A later
+prepare retries stale cleanup. Allow up to 30 minutes for `ExecStopPost`.
+
+```sh
+ssh boba "systemctl show restic-backups-boba.service -p ActiveState -p Result -p ExecMainStatus"
+ssh boba "sudo journalctl -u restic-backups-boba.service --invocation=0 --no-pager"
+ssh boba "findmnt -rn -t zfs -o TARGET | grep '^/run/backup/'"
+ssh boba "sudo zfs list -H -o name -t snapshot | grep -Ex '(system/(home|var)|data/(storage|media))@backup'"
+```
+
+After completion both filters should have no matches (grep exits 1). Check
+for an active job before diagnosing leftovers. Do not unmount live datasets
+or destroy snapshots as a test.
 
 ## Observed boba backup performance
 
@@ -436,13 +514,16 @@ References: [collation refresh](https://www.postgresql.org/docs/17/sql-altercoll
 ## Restore taro's remote coding environment
 
 The nightly `forgejo` backup set contains `/home/coding`, excluding `workspaces`,
-`.t3/worktrees`, `.herdr/worktrees`, caches, and the disposable T3/Codex SQLite
-databases and their sidecars. Checkouts, unpushed work and database contents are
-not recovered. Herdr configuration and session layouts remain included.
+`.t3/worktrees`, `.herdr/worktrees`, selected caches, and the disposable
+T3/Codex/OMP databases and sidecars. Unpushed work in those checkouts is lost.
+Herdr configuration, session layouts and coding transcripts remain included.
 
 1. Stop `t3code.service` and `herdr.service`, and close coding-account shells.
 2. Restore `/home/coding`, including retained `.t3`, `.codex`, `.config/herdr`,
-   and `.ssh` files.
+   and `.ssh` files. T3's `state.sqlite` (legacy) and `statev2.sqlite`
+   (active) are excluded. `server-owner.sqlite` may be present but holds only
+   a process lock; it is not a state backup. Never unlink or replace it while
+   a server owns the directory.
 3. Set the restored home tree's owner to the current `coding:coding` account,
    keep the home and `.ssh` private, and set private keys to mode `0600`.
 4. Clone projects again from their Git remotes into `/home/coding/workspaces`.
