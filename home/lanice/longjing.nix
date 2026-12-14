@@ -1,13 +1,10 @@
 {
   pkgs,
   lib,
-  inputs,
   ...
 }: {
   imports = [
-    inputs.agenix.homeManagerModules.age
-
-    ./global # includes features/cli,features/helix
+    ./workstation.nix
 
     ./features/agents
     ./features/agents/herdr
@@ -15,21 +12,7 @@
     ./features/agents/herdr/desktop
     ./features/agents/pi
 
-    ./features/cli/ssh.nix
-    ./features/cli/forgejo.nix
-    ./features/cli/fabric.nix
     ./features/cli/rex.nix
-    ./features/cli/typst.nix
-    ./features/cli/webdev.nix
-
-    ./features/email
-    ./features/distrobox
-
-    ./features/desktop/firefox
-    ./features/desktop/zen
-    ./features/desktop/zed
-    ./features/desktop/ghostty
-    ./features/desktop/office
     ./features/desktop/vicinae
 
     ./features/desktop/cosmic
@@ -54,15 +37,7 @@
   '';
 
   home = {
-    sessionVariables = {
-      EDITOR = "hx";
-      TERMINAL = "ghostty";
-    };
-
     packages = let
-      colmena-unstable = inputs.colmena.packages.${pkgs.stdenv.hostPlatform.system}.colmena;
-      dbosctl = inputs.dbosctl.packages.${pkgs.stdenv.hostPlatform.system}.default;
-      kenku-fm = inputs.kenku-fm.packages.${pkgs.stdenv.hostPlatform.system}.kenku-fm-experimental;
       # iHD AV1 VAAPI encode on Panther Lake sends garbage video; force software encode.
       # Warns (not asserts) so the build still works for retesting; test with `LIBVA_DRIVER_NAME=iHD discord`.
       discord =
@@ -77,35 +52,7 @@
             done
           '';
         });
-    in
-      with pkgs; [
-        slack
-        discord
-        telegram-desktop
-        zoom-us
-
-        google-chrome
-
-        obsidian
-        gimp
-        lumen
-
-        dbosctl
-
-        sxiv
-        xrandr
-        python3
-        terraform
-        colmena-unstable
-        prismlauncher
-        seventeenlands
-        filezilla
-        jellyfin-desktop
-        feishin
-        kooha
-        kenku-fm
-        herdr-core
-      ];
+    in [discord pkgs.herdr-core];
 
     stateVersion = lib.mkDefault "26.05"; # https://nixos.wiki/wiki/FAQ/When_do_I_update_stateVersion
   };
