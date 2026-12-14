@@ -6,6 +6,8 @@
   ...
 }: {
   imports = [
+    ../common/workstation.nix
+
     # Core Ultra X7 358H (Panther Lake) mainboard.
     inputs.hardware.nixosModules.framework-intel-core-ultra-series3
 
@@ -45,51 +47,14 @@
 
   home-manager.users.lanice.desktops.cosmic.enable = config.desktops.cosmic.enable;
 
-  networking = {
-    hostName = "longjing";
-    networkmanager.enable = true;
-  };
+  networking.hostName = "longjing";
 
-  # See https://github.com/NixOS/nixpkgs/issues/180175#issuecomment-1473408913
-  systemd.services.NetworkManager-wait-online.enable = false;
-
-  # Bootloader comes from ../common/global/systemd-boot.nix.
-  boot.loader.systemd-boot.configurationLimit = 30;
-  boot.loader.efi.canTouchEfiVariables = true;
   # Panther Lake wants a current kernel; the hardware module only forces
   # linuxPackages_latest when the default is older than 6.17.
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
-  programs = {
-    dconf.enable = true;
-    solaar = {
-      enable = true;
-      userService.enable = true;
-    };
-  };
-
-  xdg.portal.enable = true;
-
-  hardware = {
-    graphics.enable = true;
-    # Load the active GPU driver in the initrd.
-    intelgpu.driver = "xe";
-    bluetooth.enable = true;
-    bluetooth.powerOnBoot = true;
-  };
-
-  environment = {
-    enableAllTerminfo = false;
-    systemPackages = with pkgs; [
-      libva-utils
-      inputs.agenix.packages.x86_64-linux.default
-    ];
-    sessionVariables.NIXOS_OZONE_WL = "1";
-  };
-
-  services.hardware.bolt.enable = true;
-
-  services.tailscale.useRoutingFeatures = "client";
+  # Load the active GPU driver in the initrd.
+  hardware.intelgpu.driver = "xe";
 
   # https://nixos.wiki/wiki/FAQ/When_do_I_update_stateVersion
   system.stateVersion = "26.05";

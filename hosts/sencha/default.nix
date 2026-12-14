@@ -8,6 +8,8 @@
   fleet = import ../fleet.nix;
 in {
   imports = [
+    ../common/workstation.nix
+
     inputs.hardware.nixosModules.lenovo-thinkpad-p1
     inputs.hardware.nixosModules.common-gpu-nvidia
 
@@ -61,18 +63,11 @@ in {
 
   networking = {
     hostName = "sencha";
-    networkmanager.enable = true;
     extraHosts = ''
       127.0.0.1 keycloak
     '';
   };
 
-  # See https://github.com/NixOS/nixpkgs/issues/180175#issuecomment-1473408913
-  systemd.services.NetworkManager-wait-online.enable = false;
-
-  boot.loader.systemd-boot.enable = true;
-  boot.loader.systemd-boot.configurationLimit = 30;
-  boot.loader.efi.canTouchEfiVariables = true;
   boot.kernelPackages = pkgs.linuxKernel.packages.linux_zen;
 
   boot.kernelParams = ["usbcore.autosuspend=-1" "pcie_aspm=off"];
@@ -80,53 +75,22 @@ in {
 
   powerManagement.powertop.enable = false;
 
-  programs = {
-    dconf.enable = true;
-    solaar = {
-      enable = true;
-      userService.enable = true;
+  hardware.nvidia = {
+    package = config.boot.kernelPackages.nvidiaPackages.stable;
+    prime = {
+      offload.enable = true;
+      offload.enableOffloadCmd = true;
+      intelBusId = "PCI:0:2:0";
+      nvidiaBusId = "PCI:01:0:0";
     };
-  };
-
-  xdg.portal = {
-    enable = true;
-  };
-
-  hardware = {
-    nvidia = {
-      package = config.boot.kernelPackages.nvidiaPackages.stable;
-      prime = {
-        offload.enable = true;
-        offload.enableOffloadCmd = true;
-        intelBusId = "PCI:0:2:0";
-        nvidiaBusId = "PCI:01:0:0";
-      };
-      modesetting.enable = true;
-      powerManagement.enable = true;
-      powerManagement.finegrained = false;
-      open = false;
-    };
-    graphics = {
-      enable = true;
-    };
-    bluetooth.enable = true;
-    bluetooth.powerOnBoot = true;
-  };
-
-  environment = {
-    enableAllTerminfo = false;
-    systemPackages = with pkgs; [
-      libva-utils
-      inputs.agenix.packages.x86_64-linux.default
-    ];
-    sessionVariables.NIXOS_OZONE_WL = "1";
+    modesetting.enable = true;
+    powerManagement.enable = true;
+    powerManagement.finegrained = false;
+    open = false;
   };
 
   services.fwupd.enable = true;
   services.flatpak.enable = true;
-  services.hardware.bolt.enable = true;
-
-  services.tailscale.useRoutingFeatures = "client";
 
   # https://nixos.wiki/wiki/FAQ/When_do_I_update_stateVersion
   system.stateVersion = "23.05";
