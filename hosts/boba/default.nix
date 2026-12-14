@@ -14,6 +14,7 @@ in {
   imports = [
     # nixos-anywhere bootstrap also used scan/not-detected and qemu-guest.
 
+    ../common/homelab.nix
     inputs.srvos.nixosModules.server
 
     inputs.srvos.nixosModules.mixins-latest-zfs-kernel
@@ -34,57 +35,15 @@ in {
   ];
 
   boot = {
-    loader.systemd-boot.enable = true;
-    loader.systemd-boot.configurationLimit = 10;
-    loader.timeout = 3;
-    loader.efi.canTouchEfiVariables = true;
-
     zfs.forceImportRoot = false;
-
-    kernelParams = [
-      "panic=1"
-      "boot.panic_on_fail"
-      "nvme_core.default_ps_max_latency_us=0"
-    ];
-
-    kernel.sysctl = {
-      "kernel.hung_task_panic" = 1;
-    };
-  };
-
-  services.openssh = {
-    enable = true;
-    settings.PermitRootLogin = "no";
-    settings.PasswordAuthentication = false;
+    kernelParams = ["nvme_core.default_ps_max_latency_us=0"];
   };
 
   services.zfs.autoSnapshot.monthly = 0;
 
-  security.sudo.wheelNeedsPassword = false;
-
   networking = {
     hostName = "boba";
     hostId = "4bd65d83"; # head -c 8 /etc/machine-id
-    networkmanager.enable = true;
-  };
-
-  console.keyMap = "us-acentos";
-  time.timeZone = "America/New_York";
-
-  environment = {
-    enableAllTerminfo = false;
-    shells = with pkgs; [fish];
-    systemPackages = map lib.lowPrio [
-      pkgs.curl
-      pkgs.gitMinimal
-      pkgs.mtr
-
-      pkgs.ghostty.terminfo
-      pkgs.foot.terminfo
-      pkgs.kitty.terminfo
-      pkgs.wezterm.terminfo
-      pkgs.alacritty.terminfo
-    ];
   };
 
   users.users.lanice = {
