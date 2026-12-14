@@ -8,51 +8,22 @@
   ...
 }: let
   cfg = config.fleet.tokenscopeCollector;
-  host = config.networking.hostName;
-  secret = "tokenscope${lib.strings.toSentenceCase host}";
-  package = inputs.tokenscope.packages.${pkgs.stdenv.hostPlatform.system}.tokenscope;
-  destination = "https://tokenscope.lanice.dev";
-  destinationId = builtins.hashString "sha256" destination;
-  home = config.users.users.${cfg.account}.home;
-  roots = {
-    claude = "${home}/.claude/projects";
-    codex = "${home}/.codex";
-    omp = "${home}/.omp/agent/sessions";
-    pi = "${home}/.pi/agent/sessions";
-  };
-  token = config.age.secrets.${secret}.path;
+  common = import ./tokenscope-collector-common.nix {inherit config inputs lib pkgs;};
+  token = config.age.secrets.${common.secret}.path;
   logDir = "/var/log/tokenscope";
-  unitName = tool: "tokenscope-collect-${tool}";
-  stateDirectory = tool: "/var/lib/tokenscope/${host}/coding/${tool}/${destinationId}";
+  stateDirectory = tool: "/var/lib/${common.stateDirectory tool}";
 in {
-  options.fleet.tokenscopeCollector = {
-    account = lib.mkOption {
-      type = lib.types.nullOr lib.types.str;
-      default = null;
-      example = "lanice";
-      description = "Account whose coding histories are collected; null disables collection.";
-    };
-    tools = lib.mkOption {
-      type = lib.types.listOf (lib.types.enum ["claude" "codex" "omp" "pi"]);
-      default = [];
-      description = "Supported histories to collect independently; missing roots fail rather than being created.";
-    };
-  };
+  inherit (common) options;
 
   config = lib.mkIf (cfg.account != null) {
-    assertions = [
-      {
-        assertion = config.users.users ? ${cfg.account};
-        message = "fleet.tokenscopeCollector.account must name an existing account.";
-      }
-    ];
+    inherit (common) assertions;
 
-    age.secrets.${secret} = {
-      file = "${inputs.self}/secrets/${secret}.age";
-      owner = cfg.account;
-      group = "staff";
-      mode = "0400";
-    };
+    age.secrets.${common.secret} =
+      common.credential
+      // {
+        owner = cfg.account;
+        group = "staff";
+      };
 
     # launchd creates neither state nor log directories.
     system.activationScripts.extraActivation.text =
@@ -69,28 +40,18 @@ in {
       ${logDir}/*.log ${cfg.account}:staff 600 4 1024 * GN
     '';
 
-    launchd.daemons = lib.genAttrs (map unitName cfg.tools) (name: let
-      tool = lib.removePrefix "tokenscope-collect-" name;
+    launchd.daemons = common.forTools (tool: let
+      command = common.command {
+        inherit tool token;
+        sep = "=";
+      };
     in {
       serviceConfig = {
         # activate-agenix decrypts in its own daemon; the run at load races it.
         ProgramArguments = [
           "/bin/sh"
           "-c"
-          "/bin/wait4path ${token} && exec ${lib.escapeShellArgs [
-            "${package}/bin/tokenscope"
-            "collect"
-            "--tool=${tool}"
-            "--root=${roots.${tool}}"
-            "--state=${stateDirectory tool}"
-            "--host=${host}"
-            "--destination=${destination}"
-            "--token-file=${token}"
-            # Packaged pricing avoids a second network dependency during catch-up.
-            "--offline"
-            # Full-history discovery reuses cached parsing and offline aggregates.
-            "--timeout=45m"
-          ]}"
+          "/bin/wait4path ${token} && exec ${lib.escapeShellArgs command}"
         ];
         UserName = cfg.account;
         Umask = 63; # 0077

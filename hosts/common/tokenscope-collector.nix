@@ -6,76 +6,37 @@
   ...
 }: let
   cfg = config.fleet.tokenscopeCollector;
-  host = config.networking.hostName;
-  secret = "tokenscope${lib.strings.toSentenceCase host}";
-  package = inputs.tokenscope.packages.${pkgs.stdenv.hostPlatform.system}.tokenscope;
-  destination = "https://tokenscope.lanice.dev";
-  destinationId = builtins.hashString "sha256" destination;
-  home = config.users.users.${cfg.account}.home;
-  roots = {
-    claude = "${home}/.claude/projects";
-    codex = "${home}/.codex";
-    omp = "${home}/.omp/agent/sessions";
-    pi = "${home}/.pi/agent/sessions";
-  };
-  unitName = tool: "tokenscope-collect-${tool}";
+  common = import ./tokenscope-collector-common.nix {inherit config inputs lib pkgs;};
+  inherit (common) secret;
 in {
-  options.fleet.tokenscopeCollector = {
-    account = lib.mkOption {
-      type = lib.types.nullOr lib.types.str;
-      default = null;
-      example = "lanice";
-      description = "Account whose coding histories are collected; null disables collection.";
-    };
-    tools = lib.mkOption {
-      type = lib.types.listOf (lib.types.enum ["claude" "codex" "omp" "pi"]);
-      default = [];
-      description = "Supported histories to collect independently; missing roots fail rather than being created.";
-    };
-  };
+  inherit (common) options;
 
   config = lib.mkIf (cfg.account != null) {
-    assertions = [
-      {
-        assertion = config.users.users ? ${cfg.account};
-        message = "fleet.tokenscopeCollector.account must name an existing account.";
-      }
-    ];
+    inherit (common) assertions;
 
-    age.secrets.${secret} = {
-      file = "${inputs.self}/secrets/${secret}.age";
-      owner = "root";
-      group = "root";
-      mode = "0400";
-    };
+    age.secrets.${secret} =
+      common.credential
+      // {
+        owner = "root";
+        group = "root";
+      };
 
-    systemd.services = lib.genAttrs (map unitName cfg.tools) (name: let
-      tool = lib.removePrefix "tokenscope-collect-" name;
-      stateDirectory = "tokenscope/${host}/coding/${tool}/${destinationId}";
-    in {
+    systemd.services = common.forTools (tool: {
       description = "Collect ${tool} usage for Tokenscope";
       wants = ["network-online.target"];
       after = ["network-online.target" "tailscaled.service"];
       restartTriggers = [(builtins.hashFile "sha256" config.age.secrets.${secret}.file)];
       serviceConfig = {
         Type = "oneshot";
-        ExecStart = lib.concatStringsSep " " [
-          "${package}/bin/tokenscope collect"
-          "--tool ${tool}"
-          "--root ${roots.${tool}}"
-          "--state /var/lib/${stateDirectory}"
-          "--host ${host}"
-          "--destination ${destination}"
-          "--token-file %d/token"
-          # Packaged pricing avoids a second network dependency during catch-up.
-          "--offline"
-          # Full-history discovery reuses cached parsing and offline aggregates.
-          "--timeout 45m"
-        ];
+        ExecStart = lib.concatStringsSep " " (common.command {
+          inherit tool;
+          token = "%d/token";
+          sep = " ";
+        });
         LoadCredential = "token:${config.age.secrets.${secret}.path}";
         User = cfg.account;
         Group = config.users.users.${cfg.account}.group;
-        StateDirectory = stateDirectory;
+        StateDirectory = common.stateDirectory tool;
         StateDirectoryMode = "0700";
         UMask = "0077";
         TimeoutStartSec = "50min";
@@ -95,7 +56,7 @@ in {
       };
     });
 
-    systemd.timers = lib.genAttrs (map unitName cfg.tools) (_: {
+    systemd.timers = common.forTools (_: {
       wantedBy = ["timers.target"];
       timerConfig = {
         OnCalendar = "hourly";
