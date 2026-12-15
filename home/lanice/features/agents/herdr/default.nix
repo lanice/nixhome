@@ -41,6 +41,7 @@ in {
     })
     (lib.mkIf config.programs.pi-coding-agent.enable {
       "${config.programs.pi-coding-agent.configDir}/extensions/herdr-pi-agent-state.ts".source = "${integrations}/pi/herdr-agent-state.ts";
+      "${config.programs.pi-coding-agent.configDir}/extensions/herdr-pi-cursor.ts".source = ./pi-cursor.ts;
     })
   ];
 

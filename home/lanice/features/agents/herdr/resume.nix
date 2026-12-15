@@ -1,11 +1,12 @@
 {
+  config,
   lib,
   pkgs,
   ...
 }: let
   jq = lib.getExe pkgs.jq;
 
-  # hc doesn't resume agents after a reboot (herdr-core#13): note the session on its terminal.
+  # Claude doesn't report an OSC 7577 resume command yet.
   noteSession = pkgs.writeShellApplication {
     name = "hc-note-claude-session";
     runtimeInputs = [pkgs.procps];
@@ -44,6 +45,24 @@
     '';
   };
 in {
+  home.checks = [
+    (pkgs.runCommand "check-claude-osc7577" {claude = config.programs.claude-code.package;} ''
+      export LC_ALL=C
+      if grep -aRFq OSC7577_TOKEN "$claude"; then
+        echo 'Claude Code mentions OSC7577_TOKEN. Verify Herdr resume before dropping the label hooks in herdr/resume.nix. Check the cursor separately.' >&2
+        exit 1
+      else
+        test "$?" = 1 # No match, not a read error.
+      fi
+      # Fail if the bundled code is no longer searchable.
+      grep -aRFq CLAUDE_CODE_NATIVE_CURSOR "$claude" || {
+        echo 'Cannot find CLAUDE_CODE_NATIVE_CURSOR. Recheck the OSC 7577 scan in herdr/resume.nix.' >&2
+        exit 1
+      }
+      touch "$out"
+    '')
+  ];
+
   programs.claude-code.settings.hooks.SessionStart = [
     {
       matcher = "*";
