@@ -3,6 +3,7 @@
     enable = true;
     options = {
       selection-clipboard = "clipboard";
+      recolor = false;
     };
   };
 }
