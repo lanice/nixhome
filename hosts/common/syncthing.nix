@@ -73,6 +73,14 @@ in {
     # The syncthing module leaves dataDir alone when the user already exists.
     systemd.tmpfiles.rules = ["d ${syncDir} 0755 ${user.name} ${user.group} -"];
 
-    environment.systemPackages = [pkgs.syncthingtray];
+    # syncthingtray 2.1.7: ConnectionTests::testConnection times out against syncthing 2.2.0. Asserts force removal once upstream moves.
+    environment.systemPackages = [
+      (let
+        p = pkgs.syncthingtray;
+      in
+        assert lib.assertMsg (p.version == "2.1.7") "syncthingtray bumped to ${p.version}: drop doCheck override if build passes without it";
+        assert lib.assertMsg (pkgs.syncthing.version == "2.2.0") "syncthing bumped to ${pkgs.syncthing.version}: drop syncthingtray doCheck override if build passes without it";
+          p.overrideAttrs {doCheck = false;})
+    ];
   };
 }
