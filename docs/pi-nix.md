@@ -1,6 +1,6 @@
 # Sharing Pi across machines
 
-[The Pi feature](../home/lanice/features/agents/pi/default.nix) is part of the [Linux agent bundle](../home/lanice/features/agents/default.nix) on longjing and sencha. [Matcha](../home/lanice/matcha.nix) imports it directly. [Taro’s coding user](../hosts/taro/services/coding/home.nix) imports the module but not the feature.
+[The Pi feature](../home/lanice/features/agents/pi/default.nix) is part of the [Linux agent bundle](../home/lanice/features/agents/default.nix) on longjing and sencha. [Matcha](../home/lanice/matcha.nix) imports it directly. [Taro’s coding user](../hosts/taro/services/coding/home.nix) also imports it directly.
 
 Home Manager merges the package list, UI settings and trust prompt policy into writable `settings.json`. It also merges the word-delete shortcut into `keybindings.json` and disables automatic redemption in `extensions/pi-better-openai.json` before applying the package list. Other bindings, extension preferences, model and thinking level stay local.
 
