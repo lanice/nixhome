@@ -10,7 +10,10 @@
       analytics.enabled = false;
       project_doc_fallback_filenames = ["CLAUDE.local.md" "CLAUDE.md"];
       agents.max_concurrent_threads_per_session = 16;
-      features.hooks = true;
+      features = {
+        hooks = true;
+        daemon_auto_start = false;
+      };
     };
   };
 }

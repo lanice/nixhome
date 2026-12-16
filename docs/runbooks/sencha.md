@@ -217,7 +217,9 @@ user enables `programs.codex.enable`. Adding or removing the Codex Home Manager
 feature is the only toggle; no per-host system import is needed. The system
 defaults enable hooks and allow 16 concurrent subagent threads. Codex loads them
 automatically; user and trusted project settings can override them.
-Update checks and analytics are disabled. Project instruction discovery tries
+Update checks, analytics and daemon auto-start are disabled. Herdr keeps panes
+alive across disconnects. Start a shared server explicitly with
+`codex app-server daemon start` when needed. Project instruction discovery tries
 `AGENTS.override.md`, `AGENTS.md`, `CLAUDE.local.md`, then `CLAUDE.md`, loading at
 most one file per directory.
 
