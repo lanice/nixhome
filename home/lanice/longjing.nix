@@ -1,4 +1,5 @@
 {
+  config,
   pkgs,
   lib,
   ...
@@ -21,6 +22,8 @@
   ];
 
   browser.default = "zen";
+
+  agents.worktreeDir = "${config.home.homeDirectory}/dev/worktrees";
 
   programs.fish.shellAbbrs.sshs = ''ghostty --theme="Catppuccin Macchiato" -e ssh sencha'';
 

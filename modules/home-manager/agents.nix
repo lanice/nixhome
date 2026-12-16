@@ -1,8 +1,11 @@
 {
   lib,
+  config,
   osConfig,
   ...
-}: {
+}: let
+  cfg = config.agents;
+in {
   # Merged from platform/host modules; feeds claude-code, codex, omp and pi.
   options.agents.context = lib.mkOption {
     type = lib.types.lines;
@@ -10,8 +13,20 @@
     description = "Global context shared by all coding agents.";
   };
 
-  # Agents otherwise guess the host (e.g. sencha vs longjing).
-  config.agents.context = lib.mkBefore ''
-    You are running on host `${osConfig.networking.hostName}`.
-  '';
+  options.agents.worktreeDir = lib.mkOption {
+    type = lib.types.nullOr lib.types.str;
+    default = null;
+    example = "/home/lanice/dev/worktrees";
+    description = "Where agents put ad-hoc git worktrees (as <dir>/<repo>/<branch>). Null: no instruction.";
+  };
+
+  config.agents.context = lib.mkMerge [
+    # Agents otherwise guess the host (e.g. sencha vs longjing).
+    (lib.mkBefore ''
+      You are running on host `${osConfig.networking.hostName}`.
+    '')
+    (lib.mkIf (cfg.worktreeDir != null) (lib.mkAfter ''
+      Create ad-hoc git worktrees under ${cfg.worktreeDir}/<repo>/<branch>, never next to the repo or in /tmp.
+    ''))
+  ];
 }
