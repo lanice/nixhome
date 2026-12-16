@@ -11,7 +11,6 @@
     ./features/agents/herdr
     ./features/agents/herdr/resume.nix
     ./features/agents/herdr/desktop
-    ./features/agents/pi
 
     ./features/cli/rex.nix
     ./features/desktop/vicinae

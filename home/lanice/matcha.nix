@@ -7,6 +7,7 @@
     ./features/agents/claude-code
     ./features/agents/codex
     ./features/agents/omp
+    ./features/agents/pi
     ./features/agents/herdr
 
     ./features/cli/ssh.nix

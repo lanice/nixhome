@@ -6,8 +6,21 @@
   ...
 }: let
   llm-agents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+
+  # Keep local bindings and extension state writable.
+  mergeJson = path: settings:
+    lib.hm.dag.entryBetween ["piCodingAgentMutableSettings"] ["linkGeneration"] (
+      lib.hm.generators.mkImpureConfigMerger {
+        inherit pkgs;
+        format = "json";
+        empty = "{}";
+        mode = "600";
+        jqOperation = "$dynamic * $static";
+        path = "${config.programs.pi-coding-agent.configDir}/${path}";
+        staticSettings = (pkgs.formats.json {}).generate (baseNameOf path) settings;
+      }
+    );
 in {
-  # settings/keybindings/models stay unset: pi rewrites those files itself.
   programs.pi-coding-agent = {
     enable = true;
     package =
@@ -29,5 +42,29 @@ in {
     extraPackages = [pkgs.nodejs];
 
     inherit (config.agents) context;
+
+    mutableSettings = true;
+    settings = {
+      showHardwareCursor = true;
+      editorPaddingX = 1;
+      outputPad = 1;
+      terminal.showTerminalProgress = true;
+      treeFilterMode = "default";
+      defaultProjectTrust = "always";
+      packages = [
+        "npm:pi-subagents"
+        "npm:@juicesharp/rpiv-ask-user-question"
+        "npm:@monotykamary/pi-better-openai"
+      ];
+    };
+  };
+
+  home.activation = {
+    piKeybindings = mergeJson "keybindings.json" {
+      "tui.editor.deleteWordBackward" = ["ctrl+w" "alt+backspace" "ctrl+backspace"];
+    };
+    piBetterOpenai = mergeJson "extensions/pi-better-openai.json" {
+      usage.autoRedeemBankedResets = false;
+    };
   };
 }
