@@ -198,11 +198,11 @@ in {
       };
 
       certs = lib.listToAttrs (map (domain:
-        lib.nameValuePair domain {
-          dnsProvider = "porkbun";
-          webroot = null;
-        })
-      allDomains);
+          lib.nameValuePair domain {
+            dnsProvider = "porkbun";
+            webroot = null;
+          })
+        allDomains);
     };
 
     # Redundant while tailscale0 is a trusted interface, kept as documentation of
