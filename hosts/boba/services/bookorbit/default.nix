@@ -50,6 +50,14 @@ in {
 
   homelab.published.bookorbit.proxyTo = config.services.bookorbit.environment.PORT;
 
+  # nginx's 10m default rejects larger Book Dock uploads before they reach the
+  # app; BookOrbit enforces its own limit (Settings, default 4 GiB). Stream
+  # instead of spooling to nginx's temp dir.
+  services.nginx.virtualHosts.${pub.bookorbit.fqdn}.locations."/".extraConfig = ''
+    client_max_body_size 0;
+    proxy_request_buffering off;
+  '';
+
   # The KOReader plugin on the Kindle (home WiFi, no Tailscale) can't reach
   # the tailnet-only published URL, so it gets the raw port on the LAN
   # interface instead — not a published service: no subdomain, no TLS. The
