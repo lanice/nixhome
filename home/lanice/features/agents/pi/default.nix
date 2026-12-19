@@ -52,6 +52,7 @@ in {
       treeFilterMode = "default";
       defaultProjectTrust = "always";
       packages = [
+        "npm:pi-btw"
         "npm:pi-subagents"
         "npm:@juicesharp/rpiv-ask-user-question"
         "npm:@monotykamary/pi-better-openai"
