@@ -43,7 +43,7 @@ in {
   fleet.workspaceSecrets.account = "lanice";
   fleet.tokenscopeCollector = {
     account = "lanice";
-    tools = ["claude" "codex" "omp"];
+    tools = ["claude" "codex" "omp" "pi"];
   };
 
   # Reachable over the tailnet only (common/tailscale.nix keeps port 22 closed).
