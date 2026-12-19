@@ -21,8 +21,6 @@ with pkgs.vscode-extensions;
     ms-vscode-remote.remote-ssh
     ms-vsliveshare.vsliveshare
 
-    github.copilot
-    github.copilot-chat
     dbaeumer.vscode-eslint
     esbenp.prettier-vscode
     naumovs.color-highlight
