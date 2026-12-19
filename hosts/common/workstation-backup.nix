@@ -63,6 +63,7 @@ in {
     exclude =
       [
         "/home/lanice/Sync/photo-share"
+        "/home/lanice/Sync/projects/Love is...the documentary"
         "/home/lanice/Sync/books"
         "/home/lanice/Sync/sd*"
         "/home/lanice/Sync/stable-diffusion"
