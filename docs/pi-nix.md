@@ -12,7 +12,7 @@ Longjing, Pi 1.10.0, nixhome `d94df58`. Other machines were checked in the flake
 |---|---|
 | [Pi feature](../home/lanice/features/agents/pi/default.nix) | Only [longjing](../home/lanice/longjing.nix) enables it. Pinned `llm-agents.pi`, Linux C++ runtime library path for native addons, Node/npm on Pi’s PATH, `AGENTS.md` from host/platform `agents.context`. No declared settings, keybindings or models. |
 | [Shared skills](../home/lanice/features/agents/common/default.nix) | `frontend-design` and `screencast`. The [local HM module](../modules/home-manager/pi.nix) links individual files, leaving room for local skills. This repo’s [`.agents/skills`](../.agents/skills) are project resources, not global Pi config. No `.pi/settings.json` here. |
-| [Herdr feature](../home/lanice/features/agents/herdr/default.nix) | Links `herdr-pi-agent-state.ts` and `herdr-pi-cursor.ts` when Pi is enabled. The latter restores the bar shape in Herdr. |
+| [Herdr feature](../home/lanice/features/agents/herdr/default.nix) | Links `herdr-pi-cursor.ts` when Pi is enabled to restore the bar cursor in Herdr. |
 | Pi user settings | `~/.pi/agent/settings.json`: `openai-codex/gpt-6.3-astra`, high thinking, hardware cursor on, editor padding 0, output padding 1, terminal progress off, trust `ask`, default tree filter. Also package declarations, device ID and UI/changelog bookkeeping. |
 | Local files | `keybindings.json`: backward word deletion adds `ctrl+backspace` to `ctrl+w` and `alt+backspace`. `extensions/native-cursor.ts` removes Pi’s inverse cursor. `extensions/pi-better-openai.json` mixes preferences and persisted state. No `models.json`, `mcp.json`, personal prompt/theme directories or system prompt overrides. |
 

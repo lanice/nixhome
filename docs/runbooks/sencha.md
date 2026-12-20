@@ -61,7 +61,7 @@ hwdb or libinput quirks; they were investigated and do not apply.
 ## Remote coding on taro
 
 The unprivileged `coding` account owns `/home/coding`, repositories, credentials,
-and agent state. T3 and herdr run as separate NixOS services under that account.
+and agent state. T3 runs as a system service, Herdr Core as a user service.
 These steps also apply to longjing.
 Do not use the desktop SSH launcher, `t3 service install`, `npx`, or T3's runtime
 updater for this environment. Pair with the existing HTTPS server instead.
@@ -143,35 +143,29 @@ and [Codex headless authentication](https://developers.openai.com/codex/auth#log
 
 ### Herdr on longjing
 
-Herdr comes from `llm-agents`. Update that input and rebuild longjing and taro
-together; it also updates their other packages supplied by that input.
-Do not use Herdr's installer or updater on these Nix-managed installations.
+Longjing runs `herdr-desktop` and `herdr-core` (`hc`). Sencha, taro's `coding`
+account and matcha only need `herdr-core`. Update via nixpkgs, not Herdr's
+installer or updater.
 
-Register taro once, then open the client:
-
-```sh
-herdr machine add coding@taro --label Taro
-herdr
-```
-
-Select Taro in the machine sidebar. For a standalone remote window:
+Check `hc machine ls` and register missing remotes once from longjing:
 
 ```sh
-herdr --remote coding-taro
+hc machine add coding-taro --name taro
+hc machine add sencha
+hc machine add matcha
 ```
 
-`coding-taro` is an SSH alias for `coding@taro`; the administrative `taro` login
-is unchanged. Herdr uses SSH and private Unix sockets, not a published service.
-The systemd service owns the default session. Avoid named remote sessions unless
-they also have an explicit service owner.
+`coding-taro` is the SSH alias for `coding@taro`; `taro` alone logs in as
+lanice. The first connection starts the remote core over SSH. In the desktop
+sidebar click **+** beside the machine, or with the window open run:
 
-Sencha works the same way, with no service: the first connection starts its
-server. Register it with `herdr machine add sencha --label Sencha`.
+```sh
+herdr-app do space.new --machine sencha
+```
 
-Detach with `Ctrl+B`, then `q`. Panes keep running. Restarting `herdr.service`
-terminates its processes; native agent restore can resume supported conversations
-after reattachment, not arbitrary builds. Run concurrent agents in separate Git
-worktrees rather than the same checkout.
+Taro enables lingering for `coding` so terminals survive the last logout.
+Sencha doesn't: keep a desktop session logged in for persistent terminals.
+Run concurrent agents in separate Git worktrees.
 
 ### Herdr app: Claude resume after reboot
 
@@ -210,9 +204,9 @@ needs no key: any device logged in to the tailnet as this user gets a shell.
   apply it with `systemctl --user restart rex`, which ends sessions.
 - Longjing's server stops at logout, ending its sessions.
 
-Home Manager installs the Codex hook on taro and the enabled Codex, Claude, and
-OMP integrations on longjing. Do not run `herdr integration install` over those
-managed files. NixOS provides `/etc/codex/config.toml` whenever any Home Manager
+### Codex
+
+NixOS provides `/etc/codex/config.toml` whenever any Home Manager
 user enables `programs.codex.enable`. Adding or removing the Codex Home Manager
 feature is the only toggle; no per-host system import is needed. The system
 defaults enable hooks and allow 16 concurrent subagent threads. Codex loads them
@@ -230,18 +224,13 @@ an explicit working directory, no existing trust decision, and effective write
 permission there. Explicitly untrusted projects remain untrusted. The CLI may
 prompt for trust; individual hook approvals remain separate.
 
-Use `/hooks` to review and trust Herdr's SessionStart hook pointing to
-`~/.codex/herdr-agent-state.sh`. Changed hook definitions need approval again.
-`herdr integration status` checks installed files; a live pane's `agent_session`
-confirms actual session reporting. Restart existing agents to load changed integrations.
-
 When migrating from a Home Manager-owned user config, keep any existing regular
 file. After switching, `~/.codex/config.toml` must be absent or a writable regular
 file. Move any leftover Nix-store symlink aside before launching Codex.
 
 ### Resource limits
 
-`user-1001.slice` gives T3, herdr, their children, and coding-account SSH sessions
+`user-1001.slice` gives T3, hc, their children, and coding-account SSH sessions
 one shared 9 GiB high / 10 GiB maximum memory budget and 4096 tasks.
 `coding-limit-alert.timer` reports aggregate OOM/PID-limit events by mail.
 
@@ -251,8 +240,8 @@ hit this limit; build those on longjing instead. These limits are not a VM or
 credential isolation between coding tools.
 
 ```sh
-sudo systemctl status t3code herdr user-1001.slice
-sudo journalctl -u herdr
+sudo systemctl status t3code user-1001.slice
+sudo journalctl -u t3code
 ```
 
 The account migration preserved UID 1001/GID 988, workspace contents, credentials,

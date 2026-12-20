@@ -518,8 +518,9 @@ The nightly `forgejo` backup set contains `/home/coding`, excluding `workspaces`
 T3/Codex/OMP databases and sidecars. Unpushed work in those checkouts is lost.
 Herdr configuration, session layouts and coding transcripts remain included.
 
-1. Stop `t3code.service` and `herdr.service`, and close coding-account shells.
-2. Restore `/home/coding`, including retained `.t3`, `.codex`, `.config/herdr`,
+1. Stop `t3code.service`. Disconnect Herdr clients, run `hc server stop` as
+   `coding` outside Herdr, then close coding-account shells.
+2. Restore `/home/coding`, including retained `.t3`, `.codex`, `.local/state/herdr-core`,
    and `.ssh` files. T3's `state.sqlite` (legacy) and `statev2.sqlite`
    (active) are excluded. `server-owner.sqlite` may be present but holds only
    a process lock; it is not a state backup. Never unlink or replace it while
@@ -527,7 +528,7 @@ Herdr configuration, session layouts and coding transcripts remain included.
 3. Set the restored home tree's owner to the current `coding:coding` account,
    keep the home and `.ssh` private, and set private keys to mode `0600`.
 4. Clone projects again from their Git remotes into `/home/coding/workspaces`.
-   Start `t3code.service` and `herdr.service`. Pair T3 clients again if needed
+   Start `t3code.service` and reconnect Herdr. Pair T3 clients again if needed
    and re-add project paths; its old project or thread database is not restored.
    Herdr layouts cannot recover excluded checkouts or live processes.
    Run `codex login status` as `coding`; reauthenticate if necessary.

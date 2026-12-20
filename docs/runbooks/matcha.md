@@ -43,20 +43,15 @@ The host key is macOS's own. After the first boot, add it to `hosts/fleet.nix`
 
 ## Herdr server
 
-No service: the first `herdr` connection starts the server over SSH, and
-herdr detaches it itself (`setsid` plus the per-user launchd bootstrap
-context, like tmux), so it survives SSH drops. A launchd agent is worse:
-launchd children aren't session leaders, so herdr asks to "restart" them,
-and `KeepAlive` fights herdr's own restarts and update handoffs.
-
-Register once from longjing (or sencha):
+Home Manager installs `herdr-core`. Register matcha once from longjing:
 
 ```sh
-herdr machine add matcha --label Matcha
+hc machine add matcha
 ```
 
-After a reboot the server is gone until the next connection starts it. A
-closed lid sleeps the Mac and drops the connection; panes resume on wake.
+Herdr Desktop connects over SSH and starts the core on demand. Use **+**
+next to matcha in the sidebar to open a remote space. A closed lid sleeps
+the Mac and drops the connection.
 
 ## Tokenscope collector
 

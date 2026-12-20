@@ -26,7 +26,6 @@
   home = {
     packages = with pkgs; [
       discord
-      herdr-core
       karere
       spotify
       xournalpp

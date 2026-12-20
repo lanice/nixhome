@@ -54,7 +54,7 @@
             done
           '';
         });
-    in [discord pkgs.herdr-core];
+    in [discord];
 
     stateVersion = lib.mkDefault "26.05"; # https://nixos.wiki/wiki/FAQ/When_do_I_update_stateVersion
   };
