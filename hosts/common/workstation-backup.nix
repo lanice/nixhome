@@ -64,6 +64,7 @@ in {
       [
         "/home/lanice/Sync/photo-share"
         "/home/lanice/Sync/projects/Love is...the documentary"
+        "/home/lanice/Sync/projects/Other Photos"
         "/home/lanice/Sync/projects/Where the past gathers"
         "/home/lanice/Sync/books"
         "/home/lanice/Sync/sd*"
