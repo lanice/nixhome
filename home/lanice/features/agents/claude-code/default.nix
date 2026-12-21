@@ -65,10 +65,11 @@ in {
         mode = "hold";
       };
 
-      advisorModel = "fable";
-
       modelSettings = {
         "claude-opus-5-5" = {
+          effortLevel = "high";
+        };
+        "claude-opus-5-6" = {
           effortLevel = "high";
         };
       };
