@@ -17,8 +17,6 @@ in {
     ../common/homelab.nix
     inputs.srvos.nixosModules.server
 
-    inputs.srvos.nixosModules.mixins-latest-zfs-kernel
-
     inputs.disko.nixosModules.disko
     inputs.agenix.nixosModules.default
 
