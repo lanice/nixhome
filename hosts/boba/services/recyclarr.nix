@@ -130,6 +130,13 @@
       "a826ee9e46607bc61795c85a6f2b1279" # German LQ (release title)
       "03c430f326f10a27a9739b8bc83c30e4" # German Microsized
     ];
+    # Also in the lists above; milder in the German profile.
+    germanTolerated = [
+      "e6886871085226c3da1830830146846c" # Generated Dynamic HDR
+      "7357cf5161efbf8c4d5d0c30b4815ee2" # Obfuscated
+      "cae4ca30163749b891686f95532519bd" # AV1
+      "03c430f326f10a27a9739b8bc83c30e4" # German Microsized
+    ];
   };
 
   # Bad Dual Groups would penalise German dual-audio releases; Not Original would penalise German audio.
@@ -315,13 +322,23 @@ in {
         {
           # Like MIC DUB: German DL's 50000 would outscore the guide's -35000.
           trash_ids =
-            forGerman radarrCfs.unwanted
-            ++ radarrCfs.germanUnwanted
+            lib.subtractLists radarrCfs.germanTolerated
+            (forGerman radarrCfs.unwanted ++ radarrCfs.germanUnwanted)
             ++ ["923b6abef9b17f937fab56cfcf89e1f1"]; # DV (w/o HDR fallback)
           assign_scores_to = [
             {
               name = german;
               score = -75000;
+            }
+          ];
+        }
+        {
+          # German DL with one of these (26000+) beats any English Only (max ~24800), loses to clean German DL.
+          trash_ids = radarrCfs.germanTolerated;
+          assign_scores_to = [
+            {
+              name = german;
+              score = -25000;
             }
           ];
         }
