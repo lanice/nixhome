@@ -329,11 +329,11 @@
     "lanice-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1797096832,
-        "narHash": "sha256-+kTf+dpm+TeMiwjzF3+BsQcOSjtKSYa6yRqyIBqixTo=",
+        "lastModified": 1797894999,
+        "narHash": "sha256-WbPIwvOCtrs0UifBwQVafRXuG/7HvrYkh3vL3vOfsdc=",
         "ref": "refs/heads/main",
-        "rev": "9a7217f357a291ba071ba879b27dc551b319cbef",
-        "revCount": 86,
+        "rev": "e79c89022c366e15a637f269a869189099f94ad1",
+        "revCount": 91,
         "type": "git",
         "url": "ssh://forgejo@git.lanice.dev/lanice/skills.git"
       },
