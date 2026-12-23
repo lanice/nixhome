@@ -82,8 +82,8 @@ mistaken or runaway upload — 30 days of undeletable, billed garbage.
 
 **Clock offsets as ordering**: rejected. The offsite unit requires a snapshot
 at most 12 h old for each nightly server set, so yesterday's snapshot cannot
-pass as tonight's. It copies both laptops' available snapshots regardless of age;
-an intentionally offline laptop must not fail the offsite chain. Empty or
+pass as tonight's. It copies the laptops' daily, weekly and monthly snapshots
+regardless of age; an intentionally offline laptop must not fail the chain. Empty or
 unreadable repos and copy/prune errors still fail. It attempts all five repos
 regardless of earlier failures and pings its healthcheck only on full success;
 forgejo's restic is chained on its dump unit.
@@ -216,6 +216,9 @@ forgejo's restic is chained on its dump unit.
   Restore steps live in [the recovery runbook](../runbooks/backup-recovery.md#restore-taros-remote-coding-environment).
 - Retention is 7 daily / 4 weekly / 12 monthly snapshots on both tiers.
   Both laptops additionally keep 24 hourly snapshots on landing only.
+  Before copying a laptop, boba selects the snapshots the offsite policy would
+  keep. Otherwise hourly-only data can be uploaded, pruned and uploaded again
+  every night while the laptop is offline.
   `--keep-hourly 24` on a nightly repo would keep 24 nights. Only boba prunes,
   in the nightly chain after each repo's copy.
 - Operational procedures such as clean-room restore, the annual human drill,

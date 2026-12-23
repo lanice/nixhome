@@ -283,6 +283,18 @@ Implications:
   `keep N snapshots:` block per prune. Two blocks means a second group exists
   and something about the sender's identity changed.
 
+## Laptop offsite selection
+
+The nightly chain runs `forget --dry-run --json` on each laptop's landing repo
+with the offsite policy (7 daily / 4 weekly / 12 monthly, grouped by host).
+Only the `keep` IDs go to `restic copy`. A failed or empty selection skips copy
+and both prunes for that repo and fails the aggregate check. Servers still copy
+all snapshots. Landing retention still includes 24 hourly laptop snapshots.
+
+On 2026-12-23, before this filter, two hourly laptop snapshots from December 21
+cost another four hours of uploads after B2 pruned their data on December 22.
+Excluding a folder from future captures does not change older snapshots.
+
 ## Offsite upload limit
 
 Measured from boba on 2026-08-23 with `speedtest-cli`: 175.71 Mbit/s

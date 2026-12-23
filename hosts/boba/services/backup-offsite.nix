@@ -9,6 +9,8 @@
   offsiteRoot = "s3:s3.us-east-005.backblazeb2.com/lanice-restic-offsite";
   uploadLimitKiB = 10240;
   laptopRepos = ["sencha" "longjing"];
+  # Group by host so changed path sets don't freeze separate retention windows.
+  retention = "--group-by host --keep-daily 7 --keep-weekly 4 --keep-monthly 12";
 
   pascalCase = name: let
     camel = lib.toCamelCase name;
@@ -51,7 +53,8 @@
       local offsite_repo="$4"
       local landing_password="$5"
       local offsite_password="$6"
-      local snapshots_json newest_time newest_epoch now_epoch age_seconds config_status
+      local snapshots_json newest_time newest_epoch now_epoch age_seconds config_status selected
+      local -a copy_ids=() landing_extra=()
 
       echo "[$name] checking landing freshness"
       if ! snapshots_json=$(${pkgs.restic}/bin/restic \
@@ -77,6 +80,22 @@
       if [ "$freshness_hours" -gt 0 ] && [ "$age_seconds" -gt "$((freshness_hours * 3600))" ]; then
         echo "[$name] stale source: newest snapshot is $age_seconds seconds old; threshold is $freshness_hours hours" >&2
         return 1
+      fi
+
+      if ${lib.concatMapStringsSep " || " (name: ''[ "$name" = ${lib.escapeShellArg name} ]'') laptopRepos}; then
+        landing_extra=(--keep-hourly 24)
+        # Empty arguments mean copy everything. jq -e rejects an empty selection.
+        if ! selected=$(${pkgs.restic}/bin/restic \
+          --repo "$landing_repo" \
+          --password-file "$landing_password" \
+          --retry-lock=2h \
+          forget --dry-run --json ${retention} |
+          ${pkgs.jq}/bin/jq -er '.[].keep[].id | if test("^[0-9a-f]{64}$") then . else error("invalid snapshot ID") end'); then
+          echo "[$name] offsite snapshot selection failed; copy and prunes skipped" >&2
+          return 1
+        fi
+        mapfile -t copy_ids <<<"$selected" || return 1
+        echo "[$name] selected ''${#copy_ids[@]} snapshots for offsite retention"
       fi
 
       if ${pkgs.restic}/bin/restic \
@@ -113,38 +132,28 @@
         --limit-upload=${toString uploadLimitKiB} \
         copy \
         --from-repo "$landing_repo" \
-        --from-password-file "$landing_password"; then
+        --from-password-file "$landing_password" \
+        "''${copy_ids[@]}"; then
         echo "[$name] offsite copy failed; landing prune skipped" >&2
         return 1
       fi
 
-      # One writer per repo. Default grouping (host,paths) freezes the old
-      # path set's last 7/4/12 snapshots forever whenever a sender's paths change.
       echo "[$name] pruning offsite repository"
       if ! ${pkgs.restic}/bin/restic \
         --repo "$offsite_repo" \
         --password-file "$offsite_password" \
         --retry-lock=2h \
-        forget --prune --group-by host --keep-daily 7 --keep-weekly 4 --keep-monthly 12; then
+        forget --prune ${retention}; then
         echo "[$name] offsite prune failed; landing prune skipped" >&2
         return 1
       fi
 
       echo "[$name] pruning landing repository"
-      if ${lib.concatMapStringsSep " || " (name: ''[ "$name" = ${lib.escapeShellArg name} ]'') laptopRepos}; then
-        if ! ${pkgs.restic}/bin/restic \
-          --repo "$landing_repo" \
-          --password-file "$landing_password" \
-          --retry-lock=2h \
-          forget --prune --group-by host --keep-hourly 24 --keep-daily 7 --keep-weekly 4 --keep-monthly 12; then
-          echo "[$name] landing prune failed" >&2
-          return 1
-        fi
-      elif ! ${pkgs.restic}/bin/restic \
+      if ! ${pkgs.restic}/bin/restic \
         --repo "$landing_repo" \
         --password-file "$landing_password" \
         --retry-lock=2h \
-        forget --prune --group-by host --keep-daily 7 --keep-weekly 4 --keep-monthly 12; then
+        forget --prune ${retention} "''${landing_extra[@]}"; then
         echo "[$name] landing prune failed" >&2
         return 1
       fi
