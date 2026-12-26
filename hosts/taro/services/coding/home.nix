@@ -16,6 +16,7 @@
     ../../../../home/lanice/features/agents/pi
     ../../../../home/lanice/features/agents/herdr
     ../../../../home/lanice/features/cli/fish/herdr-cursor.nix
+    ../../../../home/lanice/features/cli/forgejo.nix
     ../../../../home/lanice/features/cli/git-core.nix
   ];
 

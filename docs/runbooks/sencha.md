@@ -114,6 +114,17 @@ access and SSH commit signing. Keep the private key on taro. Git uses the same
 author identity and settings as lanice; commits will fail to sign until the
 key is available.
 
+`fj` needs its own application token (Forgejo Settings → Applications). Use a
+separate token for taro, limited to the scopes needed: every process running as
+`coding` can read it. Paste it on stdin, then press Ctrl-D:
+
+```sh
+fj --host https://git.lanice.dev auth add-token
+fj --host https://git.lanice.dev whoami
+```
+
+It is stored in `~/.local/share/forgejo-cli/keys.json`.
+
 Mint a separate one-time pairing link for each laptop:
 
 ```sh
