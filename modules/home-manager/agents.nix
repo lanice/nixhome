@@ -17,7 +17,7 @@ in {
     type = lib.types.nullOr lib.types.str;
     default = null;
     example = "/home/lanice/dev/worktrees";
-    description = "Where agents put ad-hoc git worktrees (as <dir>/<repo>/<branch>). Null: no instruction.";
+    description = "Where agents put ad-hoc git worktrees (as <dir>/<repo>/<branch>, slashes in branch become dashes). Null: no instruction.";
   };
 
   config.agents.context = lib.mkMerge [
@@ -26,7 +26,7 @@ in {
       You are running on host `${osConfig.networking.hostName}`.
     '')
     (lib.mkIf (cfg.worktreeDir != null) (lib.mkAfter ''
-      Create ad-hoc git worktrees under ${cfg.worktreeDir}/<repo>/<branch>, never next to the repo or in /tmp.
+      Create ad-hoc git worktrees under ${cfg.worktreeDir}/<repo>/<name>, never next to the repo or in /tmp. <name> is a single directory: the branch name with every `/` replaced by `-` (branch `research/dev-tools` -> `<repo>/research-dev-tools`).
     ''))
   ];
 }
