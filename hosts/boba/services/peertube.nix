@@ -1,6 +1,8 @@
 {
   inputs,
   config,
+  lib,
+  options,
   ...
 }: let
   domain = config.homelab.published.peertube.fqdn;
@@ -66,4 +68,9 @@ in {
   # streaming paths, client assets), so publishing contributes only reachability
   # and the certificate. Flip reachable to "public" here to federate.
   homelab.published.peertube.proxyTo = null;
+
+  # The generated CORS blocks use add_header inside if, which gixy rejects.
+  services.nginx.checkConfig.skips = assert lib.assertMsg (lib.hasInfix "if ($request_method" (builtins.readFile "${inputs.nixpkgs}/nixos/modules/services/web-apps/peertube.nix"))
+  "the peertube module dropped its if blocks: drop the gixy skip in hosts/boba/services/peertube.nix";
+    options.services.nginx.checkConfig.skips.default ++ ["if_is_evil"];
 }

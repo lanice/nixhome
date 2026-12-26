@@ -1,8 +1,27 @@
 {
   inputs,
+  lib,
   pkgs,
   ...
 }: {
+  # hid-parser (solaar) pins flit_core<4; nixpkgs has 4.x. Fixed by nixpkgs#607160.
+  nixpkgs.overlays = [
+    (_: prev: {
+      pythonPackagesExtensions =
+        prev.pythonPackagesExtensions
+        ++ [
+          (_: pyPrev: {
+            hid-parser = pyPrev.hid-parser.overridePythonAttrs (old: {
+              postPatch = assert lib.assertMsg (old.version == "0.1.0" && !(old ? postPatch))
+              "nixpkgs fixed hid-parser: drop the overlay in hosts/common/workstation.nix"; ''
+                substituteInPlace pyproject.toml --replace-fail "'flit_core >=3.2,<4'" "'flit_core'"
+              '';
+            });
+          })
+        ];
+    })
+  ];
+
   networking.networkmanager.enable = true;
   # https://github.com/NixOS/nixpkgs/issues/180175#issuecomment-1473408913
   systemd.services.NetworkManager-wait-online.enable = false;

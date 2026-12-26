@@ -117,6 +117,10 @@ in {
         # Container traffic arrives with Host: host.containers.internal.
         host_whitelist = "${config.homelab.published.sabnzbd.fqdn},host.containers.internal";
         port = 8080;
+        # 5.2 refuses proxied requests unless the client resolves from
+        # X-Forwarded-For to a local range; tailnet clients are CGNAT.
+        verify_xff_header = true;
+        local_ranges = ["10.0.0.0/8" "172.16.0.0/12" "192.168.0.0/16" "100.64.0.0/10"];
         download_dir = "${downloadDir}/incomplete";
         complete_dir = "${downloadDir}/complete";
         permissions = "770";

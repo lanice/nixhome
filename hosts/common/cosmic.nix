@@ -19,6 +19,12 @@
           "kooha ${old.version} ships the recording clock fix: drop the kooha overlay in hosts/common/cosmic.nix";
             patches ++ [clockFix];
         });
+
+        # Unit tests need CARGO_BIN_EXE_cosmic-ctl, which cargo now only sets for integration tests.
+        cosmic-ext-ctl = prev.cosmic-ext-ctl.overrideAttrs (old: {
+          doCheck = assert lib.assertMsg (old.version == "1.6.0" && old.doCheck or true)
+          "cosmic-ext-ctl ${old.version} changed upstream: drop the cosmic-ext-ctl overlay in hosts/common/cosmic.nix"; false;
+        });
       })
     ];
 
