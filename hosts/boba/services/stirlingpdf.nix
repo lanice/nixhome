@@ -1,6 +1,12 @@
-{config, ...}: {
+{
+  config,
+  pkgs,
+  ...
+}: {
   services.stirling-pdf = {
     enable = true;
+    # MIT-only build: the default is unfree, so never in cache.nixos.org.
+    package = pkgs.stirling-pdf-free;
 
     environment = {
       SERVER_PORT = 8090;
