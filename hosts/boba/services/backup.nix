@@ -184,12 +184,14 @@ in {
       "/etc/ssh/ssh_host_rsa_key"
       "/etc/ssh/ssh_host_rsa_key.pub"
     ];
-    exclude = [
-      "/var/lib/containers"
-      "/var/lib/jellyfin/data/trickplay"
-      "/var/lib/navidrome/cache"
-      "/var/lib/minecraft"
-    ];
+    exclude =
+      [
+        "/var/lib/containers"
+        "/var/lib/jellyfin/data/trickplay"
+        "/var/lib/navidrome/cache"
+        "/var/lib/minecraft"
+      ]
+      ++ import ../../common/agent-excludes.nix "/home/*";
     extraBackupArgs = ["--retry-lock=1h"];
     timerConfig = {
       OnCalendar = "03:00";

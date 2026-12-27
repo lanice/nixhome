@@ -12,6 +12,11 @@
     home = "/home/lanice";
     openCode = true;
   };
+  chromiumCaches = import ./chromium-cache-excludes.nix;
+  electronCaches = app: let
+    profile = "/home/lanice/.config/${app}";
+  in
+    chromiumCaches profile ++ chromiumCaches "${profile}/Partitions/*";
   secretPrefix = "restic${lib.strings.toSentenceCase host}";
   pingHealthcheck = pkgs.writeShellScript "${host}-backup-healthcheck" ''
     uuid=$(${pkgs.coreutils}/bin/cat ${config.age.secrets."${secretPrefix}HealthcheckUuid".path})
@@ -81,22 +86,17 @@ in {
         "/home/lanice/.config/Claude"
         "/home/lanice/.config/Slack"
         "/home/lanice/.config/discord"
-        "/home/lanice/.config/t3code/Cache"
-        "/home/lanice/.config/t3code/Code Cache"
-        "/home/lanice/.config/t3code/GPUCache"
-        "/home/lanice/.config/t3code/Dawn*Cache"
-        "/home/lanice/.config/t3code/Service Worker/CacheStorage"
-        "/home/lanice/.config/t3code/Partitions/*/Cache"
-        "/home/lanice/.config/t3code/Partitions/*/Code Cache"
-        "/home/lanice/.config/t3code/Partitions/*/GPUCache"
-        "/home/lanice/.config/t3code/Partitions/*/Dawn*Cache"
-        "/home/lanice/.config/t3code/Partitions/*/Service Worker/CacheStorage"
+        "/home/lanice/.config/Code/CachedData"
+        "/home/lanice/.config/Code/CachedExtensionVSIXs"
+        "/home/lanice/.config/Code/User/globalStorage/biomejs.biome/tmp-bin"
+        "/home/lanice/.config/Code/User/globalStorage/saoudrizwan.claude-dev/puppeteer/.chromium-browser-snapshots"
         "/home/lanice/.t3/userdata/logs"
         "/home/lanice/.t3/tools"
         "/home/lanice/.config/syncthing/index-v2"
         "/home/lanice/.thunderbird/lanice/ImapMail"
         "/home/lanice/.thunderbird/lanice/global-messages-db.sqlite"
         "/home/lanice/.npm"
+        "/home/lanice/.nuget/packages"
         "/home/lanice/.cargo/registry"
         "/home/lanice/.rustup"
         "/home/lanice/.local/share/pnpm/store"
@@ -118,12 +118,15 @@ in {
         ".pytest_cache"
         ".ruff_cache"
       ]
+      ++ lib.concatMap electronCaches ["Code" "Cypress" "feishin" "t3code" "t3code-v2"]
       ++ disposableDatabases
+      ++ import ./agent-excludes.nix "/home/lanice"
       ++ lib.optionals (host == "longjing") [
-        "/home/lanice/.codex/sessions"
-        "/home/lanice/.claude/projects"
-        "/home/lanice/.omp/agent/sessions"
-        "/home/lanice/.pi/agent/sessions"
+        "/home/lanice/dev/skills/workspaces"
+      ]
+      ++ lib.optionals (host == "sencha") [
+        "/home/lanice/dbos"
+        "/home/lanice/dev/projects/theorangeexplorer"
       ];
     extraBackupArgs = [
       "--exclude-caches"

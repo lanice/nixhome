@@ -31,6 +31,7 @@ in {
     ];
     exclude =
       disposableDatabases
+      ++ import ../common/agent-excludes.nix codingHome
       ++ [
         "${codingHome}/workspaces"
         "${codingHome}/.t3/worktrees"

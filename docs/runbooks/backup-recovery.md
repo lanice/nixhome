@@ -173,34 +173,36 @@ recovery from independent credentials.
 
 ### Session directory exclusions
 
-Longjing categorically excludes these directories and everything inside them:
+[Shared exclusions](../../hosts/common/agent-excludes.nix) apply to
+`/home/lanice` on both workstations, `/home/coding` on taro and `/home/*` on
+boba. They omit these entire trees, including transcripts and attachments:
 
-- `/home/lanice/.codex/sessions`
-- `/home/lanice/.claude/projects`
-- `/home/lanice/.omp/agent/sessions`
-- `/home/lanice/.pi/agent/sessions`
+- `.codex/sessions`
+- `.claude/projects`
+- `.omp/agent/sessions`
+- `.pi/agent/sessions`
 
-This includes small transcripts, nested subagent records, attachments and other
-file types. Settings, credentials and project files outside these directories
-remain included. Previously captured session data ages out under normal
-retention. Sencha's exclusion policy is unchanged.
-
-These are static restic exclusions. No size scan, Python helper or generated
-per-run transcript exclusion file is needed.
+All backed-up homes also omit `.codex/generated_images`, `.codex/cache` and
+selected OMP browser caches. Longjing excludes `~/dev/skills/workspaces`;
+Sencha excludes `~/dbos` and `~/dev/projects/theorangeexplorer`.
+Previous captures age out under normal retention.
+Only the workstations honor `.nobackup` and valid `CACHEDIR.TAG` files: restic
+keeps the marker and skips the other contents of its directory.
 
 Check [the shared database filters](../../hosts/common/disposable-agent-databases.nix)
 for T3, Codex and OMP databases and sidecars. Only workstations opt into the
 OpenCode exclusion. Expect to recreate T3 project and thread state. Do not
 assume all coding transcripts are lost just because the databases are absent.
 
-After a filter change, wait for a successful capture on AC. Check the source
-ping and inspect the **new** landing snapshot's listing privately, not file
-contents. Check both sides of each boundary: Pi settings and authentication
-outside `sessions`, retained working files and the omitted session trees on
-Longjing; existing coding transcripts on Sencha; retained settings but no
-checkout trees in taro's `forgejo` set. Check database sidecars separately.
-If an exclusion is wrong, revert it and capture again. Do not rewrite older
-snapshots. Verify offsite progress after the next scheduled copy.
+After a filter change, wait for a successful capture (on AC for laptops).
+Inspect the **new** landing snapshot's listing privately, not file contents.
+Verify the session trees, generated images and caches are absent but neighboring
+settings and credentials remain. Check workstation-specific exclusions, taro's
+excluded checkouts and database sidecars separately. If an exclusion is wrong, revert it and
+capture again. Do not rewrite older snapshots. Verify offsite progress after
+the next scheduled copy.
+
+### December 2026 deployment evidence (before shared session exclusions)
 
 On 2026-12-13 the 19:00 EST laptop captures and source hooks succeeded.
 Longjing's listing omitted all four trees but retained Pi settings and
@@ -528,7 +530,8 @@ References: [collation refresh](https://www.postgresql.org/docs/17/sql-altercoll
 The nightly `forgejo` backup set contains `/home/coding`, excluding `workspaces`,
 `.t3/worktrees`, `.herdr/worktrees`, selected caches, and the disposable
 T3/Codex/OMP databases and sidecars. Unpushed work in those checkouts is lost.
-Herdr configuration, session layouts and coding transcripts remain included.
+Herdr configuration and layouts remain included, but the four
+[agent session trees](#session-directory-exclusions) do not.
 
 1. Stop `t3code.service`. Disconnect Herdr clients, run `hc server stop` as
    `coding` outside Herdr, then close coding-account shells.
@@ -545,7 +548,7 @@ Herdr configuration, session layouts and coding transcripts remain included.
    Herdr layouts cannot recover excluded checkouts or live processes.
    Run `codex login status` as `coding`; reauthenticate if necessary.
 
-Session JSONL and retained files are live-read, not an atomic snapshot. Restore does
+Retained files are live-read, not an atomic snapshot. Restore does
 not resume in-flight agent processes. If the host was compromised, revoke and replace its
 Git key and provider credentials rather than reusing the backed-up credentials.
 

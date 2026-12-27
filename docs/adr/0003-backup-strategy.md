@@ -175,13 +175,18 @@ forgejo's restic is chained on its dump unit.
   `ExecStopPost` attempts cleanup even on failure.
 - Both workstations capture `$HOME` minus a denylist, not curated allowlists:
   a forgotten include is silent data loss, a forgotten exclude is repo size.
-  They share one source module; Sencha's capture policy is unchanged.
-- Longjing alone excludes `.codex/sessions`, `.claude/projects`,
-  `.omp/agent/sessions` and `.pi/agent/sessions` in full, including coding
-  transcripts, subagent records and attachments. Pi settings and credentials
-  outside `sessions` stay covered. Sencha and taro's coding account retain
-  those trees where present. Exclusions do not delete local history or change
-  collection; previous captures age out under normal retention.
+  Only the workstations honor `.nobackup` and valid `CACHEDIR.TAG` markers.
+- All backed-up homes exclude `.codex/sessions`, `.claude/projects`,
+  `.omp/agent/sessions` and `.pi/agent/sessions` in full. Restoring coding
+  transcripts, subagent records and attachments is not worth the storage cost.
+  Pi settings and credentials outside `sessions` stay covered. Exclusions do
+  not delete local history or change collection; previous captures age out
+  under normal retention.
+- All backed-up homes also exclude Codex's `generated_images` and `cache`
+  trees and selected OMP browser caches, not entire browser profiles.
+  Workstations skip NuGet packages and selected Electron caches.
+- Longjing excludes `dev/skills/workspaces`. Sencha excludes `dbos` and
+  `dev/projects/theorangeexplorer`. Unpushed work in these trees is not protected.
 - Both workstations and taro's coding account exclude T3's legacy
   `.t3/userdata/state.sqlite` and active `statev2.sqlite`, Codex's root
   `.codex/*.sqlite` and `.omp/agent/models.db`. Only the workstations also
@@ -201,15 +206,15 @@ forgejo's restic is chained on its dump unit.
   and taro also include RSA host keys. Taro's host keys are in `mail-archive`,
   not `forgejo`.
 - taro's nightly `forgejo` backup set includes `/home/coding`, retaining
-  non-database T3/Codex state, herdr configuration and session layouts,
+  T3/Codex settings, herdr configuration and session layouts,
   authentication, and `.ssh` credentials and configuration.
   On taro, `workspaces`, `.t3/worktrees` and `.herdr/worktrees` are disposable checkouts
   and excluded entirely, including local Git history and uncommitted files.
   Projects must be recoverable from their Git remotes; losing unpushed work is accepted.
   Package caches are also excluded. The exact exclusions live in `hosts/taro/backup.nix`.
 - Taro's `forgejo` capture follows a successful Forgejo dump and prepares
-  a separate logical Roundcube dump. Coding transcripts and other retained
-  files in the coding account are live-read, not an atomic snapshot.
+  a separate logical Roundcube dump. Retained files in the coding account
+  are live-read, not an atomic snapshot.
   In-flight processes and unflushed memory are not restored. Backups never stop
   T3 or herdr. Routine upgrades do not take a snapshot. Changes to the database
   layout require updating the exclusions.
