@@ -54,7 +54,7 @@
             done
           '';
         });
-    in [discord];
+    in [discord pkgs.kooha];
 
     stateVersion = lib.mkDefault "26.05"; # https://nixos.wiki/wiki/FAQ/When_do_I_update_stateVersion
   };

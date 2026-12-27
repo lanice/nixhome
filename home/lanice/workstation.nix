@@ -50,7 +50,6 @@ in {
       filezilla
       jellyfin-desktop
       feishin
-      kooha
       inputs.kenku-fm.packages.${system}.kenku-fm-experimental
     ];
   };
