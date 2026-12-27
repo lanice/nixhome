@@ -44,6 +44,11 @@ in {
   # Catch up a dump missed while powered off; the restic step waits for boba.
   systemd.timers.forgejo-dump.timerConfig.Persistent = true;
 
+  # Git LFS uploads over HTTPS, even for SSH remotes.
+  services.nginx.virtualHosts.${pub.fqdn}.extraConfig = ''
+    client_max_body_size 256m;
+  '';
+
   homelab.published.git = {
     proxyTo = config.services.forgejo.settings.server.HTTP_PORT;
   };
