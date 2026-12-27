@@ -18,10 +18,6 @@
     lemanda = 4;
   };
   containerOrder = ["my" "DBOS" "amzn" "lemanda"];
-
-  personalSpace = "3a04984a-a80f-49ec-b935-792d422bf815";
-  dbosSpace = "ecb9807d-11ca-4939-96e6-2b6c2f4cda03";
-  tmpSpace = "f723b4be-6893-41ba-8b56-7b41ac08aecf";
 in {
   # ⚠ Close Zen before `nh os switch`: spaces/pins/containers/extension
   # buttons live in files Zen holds locked; the activation step skips them
@@ -238,45 +234,38 @@ in {
       spaces = {
         "1-personal" = {
           name = "personal";
-          id = personalSpace;
           position = 1000;
           icon = "🏠";
           pins = {
             "YNAB DE" = {
-              id = "1342d3a6-8998-4097-9c7f-8dea632e0d3c";
               url = "https://app.ynab.com/03debbfd-396e-41cf-b9c2-e18199e0d012/budget/202608";
               position = 101;
               editedTitle = true;
             };
             "YNAB US" = {
-              id = "f4f08500-dc20-4fd7-8a0e-a36374818c55";
               url = "https://app.ynab.com/6ca81d32-b850-4e47-9ad0-7dd42e5ada08/accounts/67440e2d-9c1a-412d-81af-807c91089b29";
               position = 102;
               editedTitle = true;
             };
             "Gmail (lemanda)" = {
-              id = "037db2bf-7442-4df1-88fc-a5121a21dd79";
               url = "https://mail.google.com/";
               container = ctr.lemanda;
               position = 103;
               editedTitle = true;
             };
             "Gmail" = {
-              id = "7cc0275b-2bdf-4b19-847c-9b8396542e39";
               url = "https://mail.google.com/";
               container = ctr.my;
               position = 104;
               editedTitle = true;
             };
             "Calendar" = {
-              id = "c9cc8dc2-24ae-4495-9997-4cb58e6db8cb";
               url = "https://calendar.google.com/";
               container = ctr.my;
               position = 105;
               editedTitle = true;
             };
             "Kagi News" = {
-              id = "0baf635e-0d82-4a64-9e6f-3b78a576a2d7";
               url = "https://news.kagi.com/";
               position = 106;
               editedTitle = true;
@@ -285,33 +274,28 @@ in {
         };
         "2-DBOS" = {
           name = "DBOS";
-          id = dbosSpace;
           position = 2000;
           icon = "💼";
           pins = {
             "Gmail" = {
-              id = "b4317bd5-027b-4708-9af1-4d1c6d39f6ad";
               url = "https://mail.google.com/";
               container = ctr.dbos;
               position = 201;
               editedTitle = true;
             };
             "Calendar" = {
-              id = "f5b9cd2e-289c-4394-8c07-f1994d5be835";
               url = "https://calendar.google.com/";
               container = ctr.dbos;
               position = 202;
               editedTitle = true;
             };
             "Standup" = {
-              id = "4e7c863a-869a-4c11-958e-c51b3f6c3f3a";
               url = "https://docs.google.com/document/d/1eDQ_BfGm1mFkI_o5xBXis54xqujVZzGERofg0QOa8EI/";
               container = ctr.dbos;
               position = 203;
               editedTitle = true;
             };
             "Console" = {
-              id = "e19aacf2-5a96-4636-b52e-c10dd7363a68";
               url = "https://github.com/dbos-inc/dbos-cloud-console/";
               container = ctr.dbos;
               position = 204;
@@ -321,7 +305,6 @@ in {
         };
         "3-tmp" = {
           name = "tmp";
-          id = tmpSpace;
           position = 3000;
           icon = "🧪";
         };
@@ -339,7 +322,7 @@ in {
           # Store only; *.aws.amazon.com is work and stays put.
           reference = "^https?://(www\\.|smile\\.)?amazon\\.";
           matchType = "regex";
-          openIn = tmpSpace;
+          openIn = config.programs.zen-browser.profiles.lanice.spaces."3-tmp".id;
         };
       };
     };
