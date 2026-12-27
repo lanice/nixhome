@@ -15,7 +15,7 @@
     name = "codexbar";
     runtimeInputs = [pkgs.coreutils pkgs.util-linux];
     text = ''
-      real=${lib.getExe localPkgs.codexbar-cli}
+      real=${lib.getExe pkgs.codexbar}
       case "$*" in
         "usage --format json")
           key=usage

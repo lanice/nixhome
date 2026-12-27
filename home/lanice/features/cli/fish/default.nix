@@ -88,12 +88,7 @@ in {
     plugins = [
       {
         name = "puffer-fish";
-        src = pkgs.fetchFromGitHub {
-          owner = "nickeb96";
-          repo = "puffer-fish";
-          rev = "83174b07de60078be79985ef6123d903329622b8";
-          sha256 = "sha256-Dhx5+XRxJvlhdnFyimNxFyFiASrGU4ZwyefsDwtKnSg=";
-        };
+        src = pkgs.fishPlugins.puffer.src;
       }
     ];
   };

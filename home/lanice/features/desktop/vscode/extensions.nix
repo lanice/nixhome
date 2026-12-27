@@ -30,6 +30,7 @@ with pkgs.vscode-extensions;
     eamodio.gitlens
     yoavbls.pretty-ts-errors
     biomejs.biome
+    oxc.oxc-vscode
 
     github.github-vscode-theme
     pkief.material-icon-theme
@@ -54,12 +55,5 @@ with pkgs.vscode-extensions;
       publisher = "ms-playwright";
       version = "1.1.20";
       sha256 = "sha256-6plefZcKexQaSgxEv5eaMWO+2bWWuwki1ml/ZEUCGbw=";
-    }
-
-    {
-      name = "oxc-vscode";
-      publisher = "oxc";
-      version = "1.64.1";
-      sha256 = "sha256-ce6NoAotTF1u5vFzh8Slmzg6PIZcgAPrMc6IsH7MhdA=";
     }
   ]
