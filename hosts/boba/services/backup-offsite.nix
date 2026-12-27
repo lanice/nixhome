@@ -5,26 +5,14 @@
   ...
 }: let
   cfg = config.homelab.backup;
-  landingRoot = "/data/backups/restic";
+  landingRoot = config.services.restic.server.dataDir;
+  passwords = import ./backup-passwords.nix {inherit config lib;};
   offsiteRoot = "s3:s3.us-east-005.backblazeb2.com/lanice-restic-offsite";
   uploadLimitKiB = 10240;
   laptopRepos = ["sencha" "longjing"];
   # Group by host so changed path sets don't freeze separate retention windows.
   retention = "--group-by host --keep-daily 7 --keep-weekly 4 --keep-monthly 12";
 
-  pascalCase = name: let
-    camel = lib.toCamelCase name;
-  in
-    lib.toUpper (lib.substring 0 1 camel) + lib.substring 1 (-1) camel;
-
-  landingPassword = name:
-    config.age.secrets.${
-      if name == "mail-archive"
-      then "mailArchiveResticPassword"
-      else "restic${pascalCase name}Password"
-    }.path;
-  offsitePassword = name:
-    config.age.secrets."resticOffsite${pascalCase name}Password".path;
   # Zero disables source-age gating; laptops have their own dead-man checks.
   freshnessHours = name:
     if lib.elem name laptopRepos
@@ -37,8 +25,8 @@
         inherit name;
         landing = "${landingRoot}/${name}";
         offsite = "${offsiteRoot}/${name}";
-        landingPassword = landingPassword name;
-        offsitePassword = offsitePassword name;
+        landingPassword = passwords.landing name;
+        offsitePassword = passwords.offsite name;
         freshnessHours = freshnessHours name;
       })
     cfg.landingRepos;
@@ -394,7 +382,7 @@ in {
       CacheDirectory = "restic-offsite";
       EnvironmentFile = config.age.secrets.resticB2Credentials.path;
       ExecStart = offsiteChain;
-      # rest-server 0.14.0 keeps one shared in-memory quota counter. Local-path
+      # rest-server keeps one shared in-memory quota counter. Local-path
       # prunes bypass it, so recount after every full or partial chain run.
       ExecStopPost = "+${pkgs.systemd}/bin/systemctl restart restic-rest-server.service";
     };

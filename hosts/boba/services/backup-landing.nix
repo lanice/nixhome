@@ -1,13 +1,19 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }: let
   cfg = config.homelab.backup;
   dataDir = "/data/backups/restic";
   port = 8000;
-  # rest-server 0.14.0 applies this quota to the whole --path, not each repo.
+  # rest-server applies this quota to the whole --path, not each repo.
   maxSizeBytes = 1024 * 1024 * 1024 * 1024;
+  passwords = import ./backup-passwords.nix {inherit config lib;};
+  monitorConfig = pkgs.writeText "restic-monitor.json" (builtins.toJSON {
+    inherit dataDir maxSizeBytes;
+    passwordFiles = lib.genAttrs cfg.landingRepos passwords.landing;
+  });
 in {
   options.homelab.backup.landingRepos = lib.mkOption {
     type = lib.types.listOf lib.types.str;
@@ -16,8 +22,6 @@ in {
   };
 
   config = {
-    # This is the single declaration point for landing directories and for the
-    # offsite copy/prune chain added in ticket 08.
     homelab.backup.landingRepos = [
       "sencha"
       "longjing"
@@ -42,6 +46,37 @@ in {
     systemd.services.restic-rest-server = {
       after = ["zfs-mount.service"];
       requires = ["zfs-mount.service"];
+    };
+
+    systemd.timers.restic-monitor = {
+      wantedBy = ["timers.target"];
+      timerConfig = {
+        OnCalendar = "*-*-* *:20:00";
+        Persistent = true;
+      };
+    };
+
+    systemd.services.restic-monitor = {
+      description = "Check restic snapshot changes and shared landing quota";
+      after = ["network-online.target"];
+      wants = ["network-online.target"];
+      unitConfig = {
+        RequiresMountsFor = dataDir;
+        OnFailure = "notify-failure@%n.service";
+      };
+      path = [pkgs.coreutils pkgs.msmtp pkgs.restic];
+      serviceConfig = {
+        Type = "oneshot";
+        ExecStart = "${pkgs.python3}/bin/python3 ${./restic_monitor.py} ${monitorConfig}";
+        StateDirectory = "restic-monitor";
+        StateDirectoryMode = "0700";
+        UMask = "0077";
+        ProtectSystem = "strict";
+        ProtectHome = true;
+        PrivateTmp = true;
+        NoNewPrivileges = true;
+        TimeoutStartSec = "10min";
+      };
     };
 
     systemd.tmpfiles.rules =

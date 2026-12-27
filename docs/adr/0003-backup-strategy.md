@@ -176,6 +176,10 @@ forgejo's restic is chained on its dump unit.
 - Both workstations capture `$HOME` minus a denylist, not curated allowlists:
   a forgotten include is silent data loss, a forgotten exclude is repo size.
   Only the workstations honor `.nobackup` and valid `CACHEDIR.TAG` markers.
+  `build` is not a global exclusion: it can be a source package name.
+- Longjing is the sole workstation backing up `~/Sync`, with its existing
+  exclusions. Sencha has a partial replica; files only on Sencha or not yet
+  synced to Longjing have no new Restic copy.
 - All backed-up homes exclude `.codex/sessions`, `.claude/projects`,
   `.omp/agent/sessions` and `.pi/agent/sessions` in full. Restoring coding
   transcripts, subagent records and attachments is not worth the storage cost.
@@ -226,6 +230,8 @@ forgejo's restic is chained on its dump unit.
   every night while the laptop is offline.
   `--keep-hourly 24` on a nightly repo would keep 24 nights. Only boba prunes,
   in the nightly chain after each repo's copy.
+- Boba checks snapshot summaries and shared landing usage independently of
+  capture and pruning. Anomalies warrant email, not a failed backup.
 - Operational procedures such as clean-room restore, the annual human drill,
   Forgejo import, credential retrieval order, measured timings, and the
   observed podman volume inventory live in

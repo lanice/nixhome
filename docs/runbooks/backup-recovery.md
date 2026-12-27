@@ -184,7 +184,9 @@ boba. They omit these entire trees, including transcripts and attachments:
 
 All backed-up homes also omit `.codex/generated_images`, `.codex/cache` and
 selected OMP browser caches. Longjing excludes `~/dev/skills/workspaces`;
-Sencha excludes `~/dbos` and `~/dev/projects/theorangeexplorer`.
+Sencha excludes `~/dbos`, `~/dev/projects/theorangeexplorer` and all of
+`~/Sync`. Restore eligible `Sync` files from Longjing, not Sencha. Files
+that never synced to Longjing are not covered by that copy.
 Previous captures age out under normal retention.
 Only the workstations honor `.nobackup` and valid `CACHEDIR.TAG` files: restic
 keeps the marker and skips the other contents of its directory.
@@ -241,7 +243,7 @@ caps do not bound this threat.
 
 ## Landing quota
 
-Boba's rest-server 0.14.0 is configured with `--max-size 1099511627776` (1 TiB).
+Boba's rest-server 0.15.0 is configured with `--max-size 1099511627776` (1 TiB).
 This is a shared limit for the entire `/data/backups/restic` path, not a
 per-repository limit. In that release, `mux.go` constructs one quota manager
 from `server.Path`, and `quota/quota.go` tallies that path recursively,
@@ -261,6 +263,36 @@ allowance and temporarily deny writes to the other senders; rest-server cannot
 provide per-user quotas in one process. `restic-offsite.service` restarts
 rest-server in `ExecStopPost` after full or partial runs to recount usage.
 Other local deletions also require a recount.
+
+## Landing alerts
+
+`restic-monitor.timer` on boba runs hourly at :20, independent of capture,
+copy and prune. It reads landing snapshot summaries without locks or a cache.
+It emails `root` (the admin alias) for:
+
+- Logical size down more than 20% or up more than 25% from the previous snapshot.
+- File count down more than 25% or `data_added` over 10 GiB before compression.
+- Shared landing usage reaching 70%, 85% or 95% of `--max-size`. `du -sbl`
+  counts apparent bytes under the whole landing root, not allocated ZFS space
+  or B2 usage. Only the highest band is mailed; dropping below it rearms it.
+
+First run checks the newest snapshot against its predecessor. Subsequent runs
+check each newer retained snapshot in time order. A planned exclusion can
+trigger a one-time drop. Check the snapshot IDs and changed paths before
+assuming the drop was intentional. For growth, inspect per-repo sizes and
+recent additions before changing retention.
+
+```sh
+ssh boba "systemctl list-timers restic-monitor.timer"
+ssh boba "sudo journalctl -u restic-monitor.service -n 40 --no-pager"
+ssh boba "sudo du -sbl /data/backups/restic"
+```
+
+`/var/lib/restic-monitor/state.json` holds the last snapshot baseline per repo
+and the quota band. Failed mail delivery leaves state unchanged for retry.
+A read failure preserves that check's baseline and triggers the normal unit
+failure notifier. After fixing the cause, rerun `restic-monitor.service`.
+These checks do not replace source freshness alarms or restore verification.
 
 ## Retention grouping
 

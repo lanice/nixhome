@@ -67,13 +67,6 @@ in {
     ];
     exclude =
       [
-        "/home/lanice/Sync/photo-share"
-        "/home/lanice/Sync/projects/Love is...the documentary"
-        "/home/lanice/Sync/projects/Other Photos"
-        "/home/lanice/Sync/projects/Where the past gathers"
-        "/home/lanice/Sync/books"
-        "/home/lanice/Sync/sd*"
-        "/home/lanice/Sync/stable-diffusion"
         "/home/lanice/Games"
         "/home/lanice/.cache"
         # Stray gvfsd-fuse mount from HM activation's dbus-run-session; root can't lstat it.
@@ -109,7 +102,6 @@ in {
         "venv"
         ".next"
         "dist"
-        "build"
         "target"
         ".direnv"
         "__pycache__"
@@ -123,8 +115,16 @@ in {
       ++ import ./agent-excludes.nix "/home/lanice"
       ++ lib.optionals (host == "longjing") [
         "/home/lanice/dev/skills/workspaces"
+        "/home/lanice/Sync/photo-share"
+        "/home/lanice/Sync/projects/Love is...the documentary"
+        "/home/lanice/Sync/projects/Other Photos"
+        "/home/lanice/Sync/projects/Where the past gathers"
+        "/home/lanice/Sync/books"
+        "/home/lanice/Sync/sd*"
+        "/home/lanice/Sync/stable-diffusion"
       ]
       ++ lib.optionals (host == "sencha") [
+        "/home/lanice/Sync"
         "/home/lanice/dbos"
         "/home/lanice/dev/projects/theorangeexplorer"
       ];
