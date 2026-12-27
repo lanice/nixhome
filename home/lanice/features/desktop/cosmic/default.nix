@@ -9,9 +9,8 @@
   localPkgs = inputs.self.packages.${pkgs.stdenv.hostPlatform.system};
   mkRON = cosmicLib.cosmic.mkRON;
   importRON = cosmicLib.cosmic.importRON;
-  # Applet polls every 60s per output; the 30d cost scan takes ~45 CPU-s.
-  # Cache its usage/cost calls (shared across applets via flock), pass the rest through.
-  # Cost outlasts the applet's 30s CLI kill: serve stale, refresh detached.
+  # Share usage/cost across applets; each output polls every 60s.
+  # Cost scans can exceed the 30s timeout: serve stale, refresh detached.
   codexbarCached = pkgs.writeShellApplication {
     name = "codexbar";
     runtimeInputs = [pkgs.coreutils pkgs.util-linux];

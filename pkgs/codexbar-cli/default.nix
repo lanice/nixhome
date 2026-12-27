@@ -4,7 +4,7 @@
   fetchurl,
 }: let
   pname = "codexbar-cli";
-  version = "0.85.0";
+  version = "0.88.3";
 in
   # Prebuilt static musl binary; the upstream CLI is Swift, which is not
   # practical to build from source with nixpkgs. The nixpkgs `codexbar`
@@ -14,7 +14,7 @@ in
 
     src = fetchurl {
       url = "https://github.com/steipete/CodexBar/releases/download/v${version}/CodexBarCLI-v${version}-linux-musl-x86_64.tar.gz";
-      hash = "sha256-ZRk/3HjyPUB1kjGLE7MHeCrqh3IapOsl5SWqp67+Gdw=";
+      hash = "sha256-F+ntxS/j1U/SVravHXDsi4W9N15hAdWxUBedHcm483E=";
     };
 
     sourceRoot = ".";
