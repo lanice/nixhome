@@ -465,11 +465,11 @@
     "nixhome-private": {
       "flake": false,
       "locked": {
-        "lastModified": 1788580767,
-        "narHash": "sha256-jCo56+J2ldGzIiSxj/hvxISaf/infxH2iKWSuCEGRgU=",
+        "lastModified": 1798475560,
+        "narHash": "sha256-KYnxj6+b6d3Qy7b0izJHIY3PxA8A2Gr0dynUyuVRC1A=",
         "ref": "refs/heads/main",
-        "rev": "909c5f834831e6f2045d55c143070accea035784",
-        "revCount": 6,
+        "rev": "6ce26bdc0950cd517f6aeb1c62cc2be4e460d0d5",
+        "revCount": 7,
         "type": "git",
         "url": "ssh://git@github.com/lanice/nixhome-private"
       },

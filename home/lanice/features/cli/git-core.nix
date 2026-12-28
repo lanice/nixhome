@@ -3,6 +3,8 @@
   pkgs,
   ...
 }: let
+  contacts = import (inputs.nixhome-private + "/contacts.nix");
+
   # Reject AI co-author trailers (agents ignore attribution settings sometimes)
   noAiCoauthor = pkgs.writeShellScript "no-ai-coauthor" ''
     if ${pkgs.gnugrep}/bin/grep -qiE '^co-authored-by:.*(claude|anthropic)' "$1"; then
@@ -15,10 +17,20 @@ in {
     enable = true;
     signing.format = "ssh";
 
+    includes =
+      map (url: {
+        condition = "hasconfig:remote.*.url:${url}";
+        contents.user.email = contacts.forgejo;
+      }) [
+        "ssh://forgejo@git.lanice.dev/**"
+        "forgejo@git.lanice.dev:*/**"
+        "https://git.lanice.dev/**"
+      ];
+
     settings = {
       user = {
         name = "Leander Neiss";
-        email = (import (inputs.nixhome-private + "/contacts.nix")).github;
+        email = contacts.github;
         signingkey = "~/.ssh/id_ed25519.pub";
       };
 
