@@ -704,11 +704,11 @@
         "nixpkgs": "nixpkgs_6"
       },
       "locked": {
-        "lastModified": 1798342263,
-        "narHash": "sha256-O/Gs4CHOgC3k5XED5d9enP4R0MB5q7s+mJHkPkl3r5E=",
+        "lastModified": 1798428169,
+        "narHash": "sha256-xbAxIuT9dZC1KbIVoasRGS9FeAKB1t26EozofW9aKWQ=",
         "ref": "refs/heads/main",
-        "rev": "d002544c3b376ca2af9e1c10fc69efe90050bb2c",
-        "revCount": 140,
+        "rev": "8a43d9a6da424e2316b22896dde4c63874ee04d4",
+        "revCount": 141,
         "type": "git",
         "url": "https://git.lanice.dev/lanice/tokenscope.git"
       },
