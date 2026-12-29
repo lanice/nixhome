@@ -576,6 +576,22 @@
     },
     "nixpkgs_6": {
       "locked": {
+        "lastModified": 1791456040,
+        "narHash": "sha256-H83yz/do+hjOO0uujHyH8RgtIQP2v7Mw+cLwcZK/xKc=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "e7439b6b14ad3cc35d05608ebca9bce01a25f5f8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_7": {
+      "locked": {
         "lastModified": 1798133650,
         "narHash": "sha256-2rvXFYkA23euPm2t5DRYd3QPDFRqZ29gRciOCJCUpuU=",
         "owner": "NixOS",
@@ -628,9 +644,28 @@
         "nixhome-private": "nixhome-private",
         "nixpkgs": "nixpkgs_5",
         "rex": "rex",
+        "sirensynth": "sirensynth",
         "srvos": "srvos",
         "tokenscope": "tokenscope",
         "zen-browser": "zen-browser"
+      }
+    },
+    "sirensynth": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_6"
+      },
+      "locked": {
+        "lastModified": 1798507767,
+        "narHash": "sha256-4uD++z+aGO3SYTUKc1Gb9wex6cJySj2DBpi2hgiG5Q8=",
+        "ref": "refs/heads/main",
+        "rev": "ce1aacbeb0b2efd5a16c01af804da830bf90ced7",
+        "revCount": 117,
+        "type": "git",
+        "url": "ssh://forgejo@git.lanice.dev/lanice/sirensynth.git"
+      },
+      "original": {
+        "type": "git",
+        "url": "ssh://forgejo@git.lanice.dev/lanice/sirensynth.git"
       }
     },
     "srvos": {
@@ -701,7 +736,7 @@
     },
     "tokenscope": {
       "inputs": {
-        "nixpkgs": "nixpkgs_6"
+        "nixpkgs": "nixpkgs_7"
       },
       "locked": {
         "lastModified": 1798428169,

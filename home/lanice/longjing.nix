@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   pkgs,
   lib,
   ...
@@ -54,7 +55,11 @@
             done
           '';
         });
-    in [discord pkgs.kooha];
+    in [
+      discord
+      pkgs.kooha
+      inputs.sirensynth.packages.${pkgs.stdenv.hostPlatform.system}.default
+    ];
 
     stateVersion = lib.mkDefault "26.05"; # https://nixos.wiki/wiki/FAQ/When_do_I_update_stateVersion
   };

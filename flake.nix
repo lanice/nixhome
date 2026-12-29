@@ -60,6 +60,9 @@
     inkprep.url = "git+https://git.lanice.dev/lanice/inkprep.git";
     inkprep.inputs.nixpkgs.follows = "nixpkgs";
 
+    # Private repo. Not following nixpkgs: it pins the compiler setup it's tested with.
+    sirensynth.url = "git+ssh://forgejo@git.lanice.dev/lanice/sirensynth.git";
+
     # Private agent skills repo; not a flake.
     lanice-skills = {
       url = "git+ssh://forgejo@git.lanice.dev/lanice/skills.git";
