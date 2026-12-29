@@ -290,11 +290,10 @@ checkpoint; ticket 09 owns source enrollment, unattended collection and backfill
 
 `hosts/common/tokenscope-collector.nix` enrolls sources independently:
 
-- Longjing: the workstation account's Claude, Codex, OMP and Pi histories.
-- Sencha: the workstation account's Claude, Codex and OMP histories.
+- Longjing and Sencha: the workstation account's Claude, Codex, OMP and Pi histories.
 - Matcha: lanice's Claude and Codex histories, via launchd
   (`tokenscope-collector-darwin.nix`; see [matcha.md](matcha.md#tokenscope-collector)).
-- Taro: the coding account's Claude, Codex and OMP histories.
+- Taro: the coding account's Claude, Codex, OMP and Pi histories.
 - Codex reads its home, including archived sessions. OMP and Pi have explicit
   sessions roots, which must not overlap. Upgrade the boba server before Pi
   collectors (batch schema 5). Worktree attribution uses verified Git links; wrapper databases are

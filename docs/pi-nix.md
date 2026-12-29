@@ -41,7 +41,7 @@ Longjing, Pi 1.10.0, nixhome `d94df58`. Other machines were checked in the flake
 - `pi -e npm:…` for one invocation, `pi install -l …` for a trusted project, `pi install …` for this machine. Promote an experiment to Nix when it should follow you. Local changes are not synced back to Git.
 - On activation, declared keys win. The [merge filter](https://github.com/nix-community/home-manager/blob/e2161c597c8ffcb518c28dd47bbd16db28a7cc9c/modules/programs/pi-coding-agent-settings-filter.jq) replaces a matching package **as a whole**. A local pin or `pi config` resource filter for that same package will be reset. Unrelated packages survive. To retire one, drop it from Nix and run `pi remove <source>` on each machine. Close Pi before activation.
 - Pi installs missing packages at startup or `/reload`, so first use needs registry access. Use [`pi update --extensions`](https://github.com/earendil-works/pi/blob/v1.10.0/packages/coding-agent/docs/cli.md#package-commands) for extensions; update Pi itself through the flake.
-- [Tokenscope](../hosts/longjing/default.nix) collects Pi sessions on longjing; [sencha](../hosts/sencha/default.nix) and [matcha](../hosts/matcha/default.nix) don’t include Pi in their tool lists. The [workstation backup](../hosts/common/workstation-backup.nix) excludes Pi sessions specifically on longjing. Enabling Pi alone changes neither policy.
+- Tokenscope collects Pi sessions on [longjing](../hosts/longjing/default.nix), [sencha](../hosts/sencha/default.nix) and [taro](../hosts/taro/default.nix) (as `coding`), but not [matcha](../hosts/matcha/default.nix). The [workstation backup](../hosts/common/workstation-backup.nix) excludes Pi sessions specifically on longjing. Enabling Pi alone changes neither policy.
 
 ## Existing Nix tooling
 

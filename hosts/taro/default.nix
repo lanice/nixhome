@@ -23,7 +23,7 @@ in {
 
   fleet.tokenscopeCollector = {
     account = "coding";
-    tools = ["claude" "codex" "omp"];
+    tools = ["claude" "codex" "omp" "pi"];
   };
 
   networking.hostName = "taro";
