@@ -1,5 +1,4 @@
 {
-  lib,
   pkgs,
   inputs,
   ...
@@ -30,12 +29,7 @@
     jq
     lazygit
 
-    # nixComponents_git moved past devenv's Nix 2.35 fork. Fixed by nixpkgs#607650.
-    (assert lib.assertMsg (lib.hasInfix "nixVersions.nixComponents_git" (builtins.readFile "${pkgs.path}/pkgs/by-name/de/devenv/package.nix"))
-      "nixpkgs fixed devenv: drop the override in home/lanice/features/cli/default.nix";
-        devenv.override {
-          nixVersions = nixVersions // {nixComponents_git = nixVersions.nixComponents_2_35;};
-        })
+    devenv
 
     alejandra # Nix formatter
   ];
