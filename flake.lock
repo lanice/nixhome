@@ -655,11 +655,11 @@
         "nixpkgs": "nixpkgs_6"
       },
       "locked": {
-        "lastModified": 1798577542,
-        "narHash": "sha256-JspUiLa234b4toau/haUHUS9xJ0go/Hty/oPcDSpXSw=",
+        "lastModified": 1798602740,
+        "narHash": "sha256-djAev34sz892rQoTOasicdKIZWDWkIZqjHL4kPCoa28=",
         "ref": "refs/heads/main",
-        "rev": "d40718a7fbe5396d0f9d6401f2f579e14fa59fad",
-        "revCount": 126,
+        "rev": "e0efb4cdc14e4740eee34b37b1c24e4052aac6f0",
+        "revCount": 148,
         "type": "git",
         "url": "ssh://forgejo@git.lanice.dev/lanice/sirensynth.git"
       },
