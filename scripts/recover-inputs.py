@@ -1,4 +1,4 @@
-"""Evaluate boba and taro from a verified Forgejo dump. No OS build or switch.
+"""Evaluate boba and taro from backed-up Forgejo repositories. No OS build or switch.
 
 Synthetic drill only so far. Use a fresh, disposable Linux VM with Python 3.11+,
 Git, restic and Nix with nix-command and flakes (tested with Nix 2.35.6).
@@ -14,7 +14,7 @@ From a private directory with this standalone helper, run one step at a time:
 
 Use the printed packet to reach Bitwarden, then recover B2 access and the
 *offsite* forgejo repository password. Run this Bash block outside the
-checkout, away from scheduled copy/prune. Pick a dump newer than the pins:
+checkout, away from scheduled copy/prune. Pick a snapshot newer than the pins:
 
   (
     set -e
@@ -25,20 +25,22 @@ checkout, away from scheduled copy/prune. Pick a dump newer than the pins:
     restic --no-lock snapshots
     read -rp 'Offsite snapshot ID: ' id
     [[ $id =~ ^[0-9a-f]{8,64}$ ]]
-    restic --no-lock ls "$id" /var/lib/forgejo/dump
-    read -rp 'Exact forgejo-dump-<timestamp>.tar filename: ' dump
-    [[ $dump =~ ^forgejo-dump-[0-9]+[.]tar$ ]]
     mkdir restored
-    restic --no-lock restore "$id" --verify --target restored --include "/var/lib/forgejo/dump/$dump"
+    restic --no-lock restore "$id" --verify --target restored --include /var/lib/forgejo/repositories
+    # The helper reads the layout of a Forgejo dump.
+    tar -C restored/var/lib/forgejo --hard-dereference --transform 's,^repositories,repos,' -cf repos.tar repositories
   )
+
+Older snapshots have no repositories directory, only /var/lib/forgejo/dump/*.tar.
+Restore one of those and pass it in place of repos.tar.
 
 Use independent GitHub access (interactive HTTPS, no credential storage):
 
   git -c credential.helper= clone --bare https://github.com/lanice/nixhome-private.git private.git
   cd nixhome
-  python3 ../recover-inputs.py "$rev" ../restored/var/lib/forgejo/dump/*.tar ../private.git
+  python3 ../recover-inputs.py "$rev" ../repos.tar ../private.git
 
-If a pin is missing, retry with another dump or explicitly choose an older
+If a pin is missing, retry with another snapshot or explicitly choose an older
 published revision. Don't change the lock. Never start restored services.
 Keep logs private. Destroy the entire VM including its store after use.
 """

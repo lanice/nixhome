@@ -469,6 +469,34 @@ matched by its landing ID `93a5ee2e` in the offsite snapshot's `original`.
 
 ## Forgejo application restore
 
+Snapshots hold one of two layouts. `restic ls <snapshot> /var/lib/forgejo`
+shows which.
+
+- **Direct copy** (current): `/var/lib/forgejo` itself, read while
+  Forgejo was stopped. **Not yet drilled.**
+- **Dump** (older): only `/var/lib/forgejo/dump/*.tar` and
+  `.ssh/authorized_keys`. Drilled; see below.
+
+### Direct copy
+
+1. Stop `restic-backups-forgejo.timer` and wait for any running
+   `restic-backups-forgejo.service`, which starts Forgejo when it ends. Then stop
+   `forgejo.service` and move any existing `/var/lib/forgejo` aside.
+2. Restore as root with `restic restore <snapshot> --target / --include
+   /var/lib/forgejo --verify`. Keep `data/forgejo.db` together with any restored
+   WAL and SHM files. `data/indexers` and `data/repo-archive` are excluded and
+   regenerated.
+3. Check ownership is `forgejo:forgejo`; numeric IDs can differ on a reinstalled
+   host. Run `PRAGMA integrity_check` on the database.
+4. Start Forgejo, then the timer. Verify repositories, LFS objects and an SSH
+   clone. If SSH fails, run `admin regenerate keys` with the CLI invocation in
+   `hosts/taro/services/forgejo.nix` (the CLI is not on PATH).
+
+For a drill, restore to an empty target and follow steps 3 to 5 of the dump
+import procedure.
+
+### Dump
+
 Verified on 2026-09-09 with Forgejo 15.0.7, matching taro's deployed build.
 Landing snapshot `e3831934` and B2 snapshot `c8528a5a` contain
 `/var/lib/forgejo/dump/forgejo-dump-1788942660.tar`. Each tier was restored
@@ -522,7 +550,7 @@ taro and boba. A fresh production dump triggered restic successfully at
 17:30 EDT, creating landing snapshot `bc6393de`. A separate Forgejo-only
 copy produced B2 snapshot `4fb4cceb`, matched by `original`, in 5.00 s.
 It did not ping the aggregate offsite healthcheck. The nightly 04:31 dump
-and 05:30 offsite timers remain active. All drill instances and scratch
+and 05:30 offsite timers remained active. All drill instances and scratch
 data, including temporary tokens, were removed.
 
 ## Roundcube PostgreSQL collation repair

@@ -120,7 +120,7 @@ in {
     wantedBy = ["timers.target"];
     timerConfig = {
       # 01:30 exists exactly once across both DST transitions and leaves room
-      # before taro's 04:31 Forgejo dump.
+      # before taro's 04:31 Forgejo backup.
       OnCalendar = "*-*-* 01:30:00";
       # A missed night is made up at boot, outside the chosen window — safe,
       # since mirror passes only add.

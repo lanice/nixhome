@@ -85,8 +85,7 @@ at most 12 h old for each nightly server set, so yesterday's snapshot cannot
 pass as tonight's. It copies the laptops' daily, weekly and monthly snapshots
 regardless of age; an intentionally offline laptop must not fail the chain. Empty or
 unreadable repos and copy/prune errors still fail. It attempts all five repos
-regardless of earlier failures and pings its healthcheck only on full success;
-forgejo's restic is chained on its dump unit.
+regardless of earlier failures and pings its healthcheck only on full success.
 
 ## Consequences
 
@@ -216,9 +215,12 @@ forgejo's restic is chained on its dump unit.
   and excluded entirely, including local Git history and uncommitted files.
   Projects must be recoverable from their Git remotes; losing unpushed work is accepted.
   Package caches are also excluded. The exact exclusions live in `hosts/taro/backup.nix`.
-- Taro's `forgejo` capture follows a successful Forgejo dump and prepares
-  a separate logical Roundcube dump. Retained files in the coding account
-  are live-read, not an atomic snapshot.
+- Taro's `forgejo` capture prepares a logical Roundcube dump, then stops
+  Forgejo while restic reads `/var/lib/forgejo`, and starts it again even if
+  the backup fails. This replaced `forgejo dump` in December 2026, when nixpkgs
+  removed `services.forgejo.dump`; Forgejo recommends shutting down for backups.
+  A held repository lock can extend the outage by up to an hour (`--retry-lock`).
+  Retained files in the coding account are live-read, not an atomic snapshot.
   In-flight processes and unflushed memory are not restored. Backups never stop
   T3 or herdr. Routine upgrades do not take a snapshot. Changes to the database
   layout require updating the exclusions.
