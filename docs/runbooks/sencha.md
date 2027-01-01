@@ -174,22 +174,25 @@ sidebar click **+** beside the machine, or with the window open run:
 herdr-app do space.new --machine sencha
 ```
 
-Taro enables lingering for `coding` so terminals survive the last logout.
-Sencha doesn't: keep a desktop session logged in for persistent terminals.
+Taro enables lingering for `coding`. On sencha, check `loginctl show-user lanice -p Linger`;
+if disabled, keep a desktop session logged in for persistent terminals.
 Run concurrent agents in separate Git worktrees.
 
 ### Herdr app: Claude resume after reboot
 
-herdr-core brings kept terminals back as shells and doesn't resume agents
-([#13](https://github.com/herdrdev/herdr-core/issues/13)).
-`home/lanice/features/agents/herdr/resume.nix` works around that on longjing: a
-Claude `SessionStart` hook stores the session on the terminal's
-`claude.resume` label, and the recovery shell runs `claude --resume <id>`.
-A normal exit clears the label. Drop the module once
-[#15](https://github.com/herdrdev/herdr-core/issues/15) lands.
+Reconnecting to a live terminal keeps its process. After a reboot, Herdr Core
+restores a kept terminal as a shell if the program reports no resume command.
 
-Sessions started before a switch aren't tracked until restarted. Launch flags
-aren't restored. Check a tab's note with `hc get <t> --json`.
+On longjing, sencha and taro's `coding` account, `home/lanice/features/agents/herdr/resume.nix`
+adds a Claude `SessionStart` hook. It saves `claude.resume` and `claude.resume.cwd`
+on the terminal. The recovery fish shell changes to that directory and runs
+`claude --resume <id>`. A normal exit clears both labels.
+
+After first enabling this, start Claude in a fresh Herdr shell. Existing sessions
+aren't tracked retroactively. Launch flags aren't restored. Check the labels with
+`hc get <t> --json` on the host running Claude. Before removing the hooks,
+verify [native resume](https://github.com/herdrdev/herdr-core/issues/15) and
+check the cursor separately.
 
 ### Rex on longjing and taro
 

@@ -6,6 +6,8 @@
 }: let
   pi = config.programs.pi-coding-agent;
 in {
+  imports = [./resume.nix];
+
   home.packages = [pkgs.herdr-core];
 
   home.file = lib.mkIf pi.enable {

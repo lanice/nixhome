@@ -10,7 +10,6 @@
 
     ./features/agents
     ./features/agents/herdr
-    ./features/agents/herdr/resume.nix
     ./features/agents/herdr/desktop
 
     ./features/cli/rex.nix
