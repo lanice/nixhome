@@ -10,6 +10,7 @@
     inputs.self.homeManagerModules.omp
     inputs.self.homeManagerModules.pi
     ../../../../home/lanice/features/agents/common
+    ../../../../home/lanice/features/agents/tooling.nix
     ../../../../home/lanice/features/agents/claude-code
     ../../../../home/lanice/features/agents/codex
     ../../../../home/lanice/features/agents/omp
@@ -43,7 +44,6 @@
       gnutar
       gzip
       zip
-      unzip
       curl
       openssh
       procps

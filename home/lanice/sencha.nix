@@ -23,6 +23,9 @@
 
   browser.default = "firefox";
 
+  # Keep interactive Zsh aliases out of Claude's Bash tool.
+  programs.claude-code.settings.env.CLAUDE_CODE_SHELL = "${pkgs.bashInteractive}/bin/bash";
+
   home = {
     packages = with pkgs; [
       discord

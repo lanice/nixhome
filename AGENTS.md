@@ -40,7 +40,7 @@ Formatter is **alejandra**. New files must be `git add`ed before any flake eval 
 - **Comments extremely concise.** No mannered prose.
 - **Commits go straight to `main`** unless specified otherwise.
 - **Temporary fixes are tripwires.** An override that a future nixpkgs update will make obsolete gets `lib.assertMsg` guards that fail eval once upstream moves (version bump, or upstream shipping the same fix), with a message saying what to drop. Example: `git show c26673a -- hosts/boba/services/paperless.nix`.
-- **Missing CLI tools:** use `nix shell nixpkgs#<pkg> -c <cmd>` or `nix run`.
+- **CLI tools:** use the command on PATH first. If missing, use `nix shell nixpkgs#<pkg> -c <cmd>` or `nix run`.
 - **ssh to fleet hosts** has two traps. Local fish mangles inner quotes/globs, so wrap the whole remote command in outer `"..."` (in Nix abbr strings use `''...''` so the double quotes need no escaping). The remote login shell is fish too (`hosts/common/global/lanice.nix`), so anything with loops, `$(...)`, `&&` chains or `[ ]` needs `ssh boba "bash -c '...'"` with `$` and `'` escaped inside. Simple single commands are fine bare.
 
 ## Runbooks

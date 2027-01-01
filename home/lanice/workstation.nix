@@ -42,7 +42,6 @@ in {
       inputs.dbosctl.packages.${system}.default
       sxiv
       xrandr
-      python3
       terraform
       inputs.colmena.packages.${system}.colmena
       prismlauncher
